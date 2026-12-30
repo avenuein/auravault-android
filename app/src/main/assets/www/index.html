@@ -1,0 +1,3637 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070B14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>AuraVault — Investment, Fixed Deposit & Savings Suite</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            obsidian: '#070B14',
+            surface: '#0F1623',
+            card: '#131C2E',
+            elevated: '#19253B',
+            brand: {
+              50: '#EEF2FF',
+              400: '#818CF8',
+              500: '#6366F1',
+              600: '#4F46E5'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070B14;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(19, 28, 46, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .glass-strong {
+      background: rgba(15, 22, 35, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .glass-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(99, 102, 241, 0.35);
+      box-shadow: 0 12px 32px -12px rgba(79, 70, 229, 0.25);
+    }
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(30px, -25px) scale(1.08); }
+      100% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(99,102,241,0.22) 0%, rgba(16,185,129,0.08) 100%);
+      border-color: rgba(99,102,241,0.45);
+      color: #FFFFFF;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B1120; }
+    ::-webkit-scrollbar-thumb { background: #2A3754; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3B4E73; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1E293B;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #6366F1, #10B981);
+      cursor: pointer;
+      border: 2px solid #F8FAFC;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+    }
+    .badge-pulse {
+      animation: pulseBadge 2s infinite;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Android App UX Enhancements */
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      overscroll-behavior-y: contain;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-bar {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    }
+    @media (max-width: 1023px) {
+      main { padding-bottom: 5.75rem !important; }
+      #toast-container { top: 4.5rem !important; }
+    }
+    button, a, select, input { touch-action: manipulation; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
+
+  <!-- Ambient Background Orbs -->
+  <div class="ambient-orb w-96 h-96 bg-indigo-600 -top-24 -left-24"></div>
+  <div class="ambient-orb w-96 h-96 bg-emerald-500 bottom-0 right-0" style="animation-delay: -6s;"></div>
+  <div class="ambient-orb w-72 h-72 bg-cyan-500 top-1/2 left-1/2" style="animation-delay: -11s; opacity: 0.12;"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"></div>
+
+  <!-- APP ROOT -->
+  <div id="app" class="relative z-10 min-h-screen"></div>
+
+  <script>
+
+    // =========================================================================
+    // ANDROID NATIVE BRIDGE HELPERS (WebView + Browser Fallback)
+    // =========================================================================
+    function isAndroidApp() {
+      return typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
+    }
+
+    function hapticTap(ms = 12) {
+      try {
+        if (isAndroidApp() && typeof window.AndroidBridge.vibrate === 'function') {
+          window.AndroidBridge.vibrate(ms);
+        }
+      } catch (e) {}
+    }
+
+    function nativeSaveFile(content, filename, mimeType) {
+      if (isAndroidApp() && typeof window.AndroidBridge.saveFile === 'function') {
+        try {
+          window.AndroidBridge.saveFile(String(content), String(filename), String(mimeType));
+          return true;
+        } catch (e) {
+          showToast('Android export failed: ' + e.message, 'error');
+          return false;
+        }
+      }
+      return false;
+    }
+
+    window.AuraVaultAndroidBack = function() {
+      const modalRoot = document.getElementById('modal-root');
+      if (modalRoot && !modalRoot.classList.contains('hidden')) {
+        closeModal();
+        return true;
+      }
+      if (state.sidebarOpen) {
+        state.sidebarOpen = false;
+        render();
+        return true;
+      }
+      const user = getCurrentUser();
+      if (user) {
+        const homeView = user.role === 'admin' ? 'admin_overview' : 'dashboard';
+        if (state.activeView !== homeView) {
+          navigate(homeView);
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if ('serviceWorker' in navigator && !isAndroidApp()) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    
+    // =========================================================================
+    // STATE MANAGEMENT & INITIAL SEED DATA
+    // =========================================================================
+    const STORAGE_KEY = 'auravault_state_v1';
+
+    function uid(prefix) {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9).toUpperCase();
+    }
+
+    function fmtINR(amount) {
+      const n = Number(amount) || 0;
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtINRShort(amount) {
+      const n = Number(amount) || 0;
+      if (Math.abs(n) >= 10000000) return '₹' + (n / 10000000).toFixed(2) + ' Cr';
+      if (Math.abs(n) >= 100000) return '₹' + (n / 100000).toFixed(2) + ' L';
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    function fmtDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function addMonths(iso, months) {
+      const d = new Date(iso);
+      d.setMonth(d.getMonth() + Number(months));
+      return d.toISOString();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function defaultState() {
+      return {
+        currentUserId: null,
+        authTab: 'client', // 'client' | 'admin' | 'register'
+        activeView: 'dashboard',
+        projectionMonths: 12,
+        approvalTab: 'deposits', // 'deposits' | 'withdrawals'
+        depositFilter: 'Pending',
+        withdrawalFilter: 'Pending',
+        txFilter: 'all',
+        txSearch: '',
+        clientSearch: '',
+        sidebarOpen: false,
+        savingsInterestRate: 4.50,
+        autoInterestEnabled: true,
+        lastAutoInterestYYYYMM: '2026-12',
+        adminFDClientFilter: 'all',
+        lastInterestCycle: 'November 2026',
+        cycleMonthOffset: 0, // increments each time admin runs monthly interest payout
+        fdPlans: [
+          { id: 'fd_6m', name: 'Flexi Short', tenureMonths: 6, rate: 6.75, minAmount: 5000, tag: 'Quick Liquidity' },
+          { id: 'fd_12m', name: 'Prime Growth', tenureMonths: 12, rate: 7.50, minAmount: 10000, tag: 'Most Popular' },
+          { id: 'fd_24m', name: 'Wealth Builder', tenureMonths: 24, rate: 7.85, minAmount: 25000, tag: 'High Yield' },
+          { id: 'fd_36m', name: 'Vault Supreme', tenureMonths: 36, rate: 8.10, minAmount: 50000, tag: 'Best Rate' }
+        ],
+        users: [
+          {
+            id: 'USR_ADMIN',
+            name: 'Vikram Kulkarni',
+            email: 'admin@auravault.in',
+            password: 'admin123',
+            role: 'admin',
+            accountNo: 'AV-ADMIN-001',
+            savingsBalance: 0,
+            heldBalance: 0,
+            joinedDate: '2025-01-10T09:00:00Z',
+            initials: 'VK'
+          },
+          {
+            id: 'USR_1001',
+            name: 'Aarav Mehta',
+            email: 'aarav.mehta@example.com',
+            password: 'client123',
+            role: 'client',
+            accountNo: 'AV-2026-4812',
+            savingsBalance: 185400.00,
+            heldBalance: 15000.00,
+            joinedDate: '2025-06-15T10:30:00Z',
+            initials: 'AM'
+          },
+          {
+            id: 'USR_1002',
+            name: 'Priya Nair',
+            email: 'priya.nair@example.com',
+            password: 'client123',
+            role: 'client',
+            accountNo: 'AV-2026-5920',
+            savingsBalance: 92500.00,
+            heldBalance: 25000.00,
+            joinedDate: '2025-09-02T14:15:00Z',
+            initials: 'PN'
+          },
+          {
+            id: 'USR_1003',
+            name: 'Rohan Deshmukh',
+            email: 'rohan.d@example.com',
+            password: 'client123',
+            role: 'client',
+            accountNo: 'AV-2026-7341',
+            savingsBalance: 310000.00,
+            heldBalance: 0,
+            joinedDate: '2025-03-20T11:00:00Z',
+            initials: 'RD'
+          }
+        ],
+        fixedDeposits: [
+          {
+            id: 'FD_8812',
+            userId: 'USR_1001',
+            planName: 'Prime Growth',
+            principal: 250000,
+            rate: 7.50,
+            tenureMonths: 12,
+            startDate: '2026-04-12T00:00:00Z',
+            maturityDate: '2027-04-12T00:00:00Z',
+            maturityAmount: 268750.00,
+            status: 'Active'
+          },
+          {
+            id: 'FD_8854',
+            userId: 'USR_1001',
+            planName: 'Wealth Builder',
+            principal: 100000,
+            rate: 7.85,
+            tenureMonths: 24,
+            startDate: '2026-09-01T00:00:00Z',
+            maturityDate: '2028-09-01T00:00:00Z',
+            maturityAmount: 116316.23,
+            status: 'Active'
+          },
+          {
+            id: 'FD_9012',
+            userId: 'USR_1002',
+            planName: 'Flexi Short',
+            principal: 150000,
+            rate: 6.75,
+            tenureMonths: 6,
+            startDate: '2026-08-18T00:00:00Z',
+            maturityDate: '2027-02-18T00:00:00Z',
+            maturityAmount: 155062.50,
+            status: 'Active'
+          },
+          {
+            id: 'FD_9128',
+            userId: 'USR_1003',
+            planName: 'Vault Supreme',
+            principal: 500000,
+            rate: 8.10,
+            tenureMonths: 36,
+            startDate: '2026-01-15T00:00:00Z',
+            maturityDate: '2029-01-15T00:00:00Z',
+            maturityAmount: 631687.05,
+            status: 'Active'
+          }
+        ],
+        deposits: [
+          {
+            id: 'DEP_3101',
+            userId: 'USR_1001',
+            userName: 'Aarav Mehta',
+            accountNo: 'AV-2026-4812',
+            amount: 30000,
+            method: 'UPI (PhonePe / GPay)',
+            reference: 'UTR636289104512',
+            date: '2026-12-29T10:15:00Z',
+            status: 'Pending',
+            adminNote: '',
+            processedAt: null
+          }
+        ],
+        withdrawals: [
+          {
+            id: 'WDR_4401',
+            userId: 'USR_1001',
+            userName: 'Aarav Mehta',
+            accountNo: 'AV-2026-4812',
+            amount: 15000,
+            method: 'UPI Transfer',
+            bankDetails: 'aarav.mehta@okaxis',
+            note: 'Medical insurance renewal',
+            date: '2026-12-28T11:20:00Z',
+            status: 'Pending',
+            adminNote: '',
+            processedAt: null
+          },
+          {
+            id: 'WDR_4402',
+            userId: 'USR_1002',
+            userName: 'Priya Nair',
+            accountNo: 'AV-2026-5920',
+            amount: 25000,
+            method: 'IMPS / Bank',
+            bankDetails: 'HDFC Bank •••• 6721',
+            note: 'Year-end travel booking',
+            date: '2026-12-29T09:45:00Z',
+            status: 'Pending',
+            adminNote: '',
+            processedAt: null
+          },
+          {
+            id: 'WDR_4389',
+            userId: 'USR_1001',
+            userName: 'Aarav Mehta',
+            accountNo: 'AV-2026-4812',
+            amount: 12000,
+            method: 'UPI Transfer',
+            bankDetails: 'aarav.mehta@okaxis',
+            note: 'Home utility settlement',
+            date: '2026-12-05T15:10:00Z',
+            status: 'Approved',
+            adminNote: 'Verified & released via IMPS',
+            processedAt: '2026-12-05T17:02:00Z'
+          }
+        ],
+        interestHistory: [
+          { id: 'INT_202611', cycle: 'November 2026', rate: 4.50, accountsCredited: 3, totalPaid: 2204.63, date: '2026-11-30T23:59:00Z' },
+          { id: 'INT_202610', cycle: 'October 2026', rate: 4.50, accountsCredited: 3, totalPaid: 2145.20, date: '2026-10-31T23:59:00Z' },
+          { id: 'INT_202609', cycle: 'September 2026', rate: 4.25, accountsCredited: 3, totalPaid: 1980.40, date: '2026-09-30T23:59:00Z' }
+        ],
+        transactions: [
+          { id: 'TX_901', userId: 'USR_1001', type: 'interest_credit', title: 'Monthly Savings Interest (Nov 2026)', amount: 695.25, balanceAfter: 185400.00, timestamp: '2026-11-30T23:59:00Z', status: 'Completed' },
+          { id: 'TX_902', userId: 'USR_1001', type: 'deposit', title: 'Added via UPI (Google Pay)', amount: 50000.00, balanceAfter: 184704.75, timestamp: '2026-11-18T14:22:00Z', status: 'Completed' },
+          { id: 'TX_903', userId: 'USR_1001', type: 'withdrawal_request', title: 'Withdrawal Hold (WDR_4401)', amount: -15000.00, balanceAfter: 170400.00, timestamp: '2026-12-28T11:20:00Z', status: 'Pending' },
+          { id: 'TX_904', userId: 'USR_1001', type: 'withdrawal_approved', title: 'Withdrawal Paid (WDR_4389)', amount: -12000.00, balanceAfter: 173400.00, timestamp: '2026-12-05T17:02:00Z', status: 'Completed' },
+          { id: 'TX_905', userId: 'USR_1001', type: 'fd_create', title: 'Opened FD — Wealth Builder (24m @ 7.85%)', amount: -100000.00, balanceAfter: 134704.75, timestamp: '2026-09-01T10:15:00Z', status: 'Completed' },
+          { id: 'TX_906', userId: 'USR_1001', type: 'interest_credit', title: 'Monthly Savings Interest (Oct 2026)', amount: 682.10, balanceAfter: 134704.75, timestamp: '2026-10-31T23:59:00Z', status: 'Completed' },
+          { id: 'TX_907', userId: 'USR_1002', type: 'interest_credit', title: 'Monthly Savings Interest (Nov 2026)', amount: 346.88, balanceAfter: 92500.00, timestamp: '2026-11-30T23:59:00Z', status: 'Completed' },
+          { id: 'TX_908', userId: 'USR_1002', type: 'withdrawal_request', title: 'Withdrawal Hold (WDR_4402)', amount: -25000.00, balanceAfter: 67500.00, timestamp: '2026-12-29T09:45:00Z', status: 'Pending' },
+          { id: 'TX_909', userId: 'USR_1003', type: 'interest_credit', title: 'Monthly Savings Interest (Nov 2026)', amount: 1162.50, balanceAfter: 310000.00, timestamp: '2026-11-30T23:59:00Z', status: 'Completed' },
+          { id: 'TX_910', userId: 'USR_1003', type: 'deposit', title: 'Added via NEFT Transfer', amount: 120000.00, balanceAfter: 308837.50, timestamp: '2026-11-10T11:30:00Z', status: 'Completed' }
+        ],
+        // FD calculator transient state
+        calcPlanId: 'fd_12m',
+        calcAmount: 50000,
+        calcPayoutType: 'maturity' // 'maturity' | 'monthly'
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.fixedDeposits)) {
+            const merged = { ...defaultState(), ...parsed };
+            if (!Array.isArray(merged.deposits)) merged.deposits = defaultState().deposits;
+            merged.fixedDeposits.forEach(fd => {
+              if (fd.payoutType === 'monthly') fd.maturityAmount = +Number(fd.principal).toFixed(2);
+            });
+            return merged;
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+      return defaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    let state = loadState();
+    let activeCharts = {};
+    let loginAnimId = null;
+
+    function destroyCharts() {
+      Object.values(activeCharts).forEach(ch => {
+        try { ch.destroy(); } catch (e) {}
+      });
+      activeCharts = {};
+    }
+
+    function getCurrentUser() {
+      return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function getUserById(id) {
+      return state.users.find(u => u.id === id) || null;
+    }
+
+    function getClients() {
+      return state.users.filter(u => u.role === 'client');
+    }
+
+    function getPendingWithdrawalsCount() {
+      return (state.withdrawals || []).filter(w => w.status === 'Pending').length;
+    }
+
+    function getPendingDepositsCount() {
+      return (state.deposits || []).filter(d => d.status === 'Pending').length;
+    }
+
+    function getTotalPendingApprovalsCount() {
+      return getPendingWithdrawalsCount() + getPendingDepositsCount();
+    }
+
+    function calcFDMaturity(principal, annualRate, months) {
+      // Quarterly compounding standard for Indian Fixed Deposits
+      const p = Number(principal) || 0;
+      const r = (Number(annualRate) || 0) / 100;
+      const t = (Number(months) || 0) / 12;
+      const n = 4;
+      return p * Math.pow(1 + r / n, n * t);
+    }
+
+    function getAvailableBalance(user) {
+      return Math.max(0, (Number(user.savingsBalance) || 0) - (Number(user.heldBalance) || 0));
+    }
+
+    // =========================================================================
+    // TOAST & MODAL HELPERS (No alert/confirm/prompt)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const palette = {
+        success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-100',
+        error: 'border-rose-500/40 bg-rose-950/90 text-rose-100',
+        info: 'border-indigo-500/40 bg-indigo-950/90 text-indigo-100',
+        warning: 'border-amber-500/40 bg-amber-950/90 text-amber-100'
+      };
+      const iconMap = {
+        success: 'check-circle-2',
+        error: 'alert-octagon',
+        info: 'info',
+        warning: 'alert-triangle'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md fade-in ${palette[type] || palette.info}`;
+      el.innerHTML = `
+        <i data-lucide="${iconMap[type] || 'info'}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+        <p class="text-sm font-medium leading-snug flex-1">${escapeHtml(message)}</p>
+        <button class="opacity-60 hover:opacity-100 text-xs" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 4200);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = html;
+      root.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons({ nodes: [root] });
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    document.getElementById('modal-root').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    // =========================================================================
+    // LOGIN CANVAS ANIMATION (Advanced Network Graphic)
+    // =========================================================================
+    function startLoginCanvas() {
+      stopLoginCanvas();
+      const canvas = document.getElementById('login-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = canvas.offsetWidth || 600;
+      let h = canvas.height = canvas.offsetHeight || 500;
+
+      const nodes = Array.from({ length: 34 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: Math.random() * 2.2 + 1.2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        // Subtle wave grid line
+        const grad = ctx.createLinearGradient(0, h * 0.7, w, h * 0.3);
+        grad.addColorStop(0, 'rgba(99,102,241,0.18)');
+        grad.addColorStop(0.5, 'rgba(16,185,129,0.22)');
+        grad.addColorStop(1, 'rgba(6,182,212,0.18)');
+
+        nodes.forEach((n, i) => {
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > w) n.vx *= -1;
+          if (n.y < 0 || n.y > h) n.vy *= -1;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const dist = Math.hypot(n.x - m.x, n.y - m.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - dist / 130) * 0.25})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = i % 3 === 0 ? '#10B981' : '#818CF8';
+          ctx.fill();
+        });
+
+        loginAnimId = requestAnimationFrame(draw);
+      }
+
+      const onResize = () => {
+        if (!document.getElementById('login-canvas')) return;
+        w = canvas.width = canvas.offsetWidth || 600;
+        h = canvas.height = canvas.offsetHeight || 500;
+      };
+      window.addEventListener('resize', onResize, { once: true });
+      draw();
+    }
+
+    function stopLoginCanvas() {
+      if (loginAnimId) {
+        cancelAnimationFrame(loginAnimId);
+        loginAnimId = null;
+      }
+    }
+
+    // =========================================================================
+    // AUTH ACTIONS
+    // =========================================================================
+    function setAuthTab(tab) {
+      state.authTab = tab;
+      render();
+    }
+
+    function quickLogin(email, password) {
+      const user = state.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+      if (!user) {
+        showToast('Invalid demo credentials.', 'error');
+        return;
+      }
+      stopLoginCanvas();
+      state.currentUserId = user.id;
+      state.activeView = user.role === 'admin' ? 'admin_overview' : 'dashboard';
+      saveState();
+      showToast(`Welcome back, ${user.name}!`, 'success');
+      render();
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const expectedRole = state.authTab === 'admin' ? 'admin' : 'client';
+      const user = state.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+
+      if (!user) {
+        showToast('Incorrect email or password. Use the 1-click demo buttons below!', 'error');
+        return;
+      }
+      if (user.role !== expectedRole) {
+        showToast(`This account is a ${user.role} account. Please switch to the ${user.role === 'admin' ? 'Admin' : 'Client'} Login tab.`, 'warning');
+        return;
+      }
+      stopLoginCanvas();
+      state.currentUserId = user.id;
+      state.activeView = user.role === 'admin' ? 'admin_overview' : 'dashboard';
+      saveState();
+      showToast(`Signed in as ${user.name}`, 'success');
+      render();
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      if (!name || !email || password.length < 4) {
+        showToast('Please enter your name, email, and a password (min 4 characters).', 'warning');
+        return;
+      }
+      if (state.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('An account with this email already exists.', 'error');
+        return;
+      }
+      const initials = name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'CL';
+      const newUser = {
+        id: uid('USR'),
+        name,
+        email,
+        password,
+        role: 'client',
+        accountNo: 'AV-2026-' + Math.floor(1000 + Math.random() * 8999),
+        savingsBalance: 0,
+        heldBalance: 0,
+        joinedDate: new Date().toISOString(),
+        initials
+      };
+      state.users.push(newUser);
+      stopLoginCanvas();
+      state.currentUserId = newUser.id;
+      state.activeView = 'dashboard';
+      saveState();
+      showToast(`Account created! Account No: ${newUser.accountNo}`, 'success');
+      render();
+    }
+
+    function logout() {
+      state.currentUserId = null;
+      state.sidebarOpen = false;
+      saveState();
+      render();
+    }
+
+    function switchDemoRole() {
+      const current = getCurrentUser();
+      if (!current) return;
+      if (current.role === 'client') {
+        const admin = state.users.find(u => u.role === 'admin');
+        if (admin) {
+          state.currentUserId = admin.id;
+          state.activeView = 'admin_overview';
+          showToast('Switched to Admin Portal — inspect pending withdrawal approvals!', 'info');
+        }
+      } else {
+        const client = state.users.find(u => u.id === 'USR_1001') || state.users.find(u => u.role === 'client');
+        if (client) {
+          state.currentUserId = client.id;
+          state.activeView = 'dashboard';
+          showToast(`Switched to Client Portal (${client.name})`, 'info');
+        }
+      }
+      state.sidebarOpen = false;
+      saveState();
+      render();
+    }
+
+    function navigate(view) {
+      autoCreditElapsedMonthlyFDInterest(false);
+      autoMatureCompletedFDs(false);
+      state.activeView = view;
+      state.sidebarOpen = false;
+      render();
+    }
+
+    function toggleSidebar() {
+      state.sidebarOpen = !state.sidebarOpen;
+      render();
+    }
+
+    // =========================================================================
+    // CLIENT BANKING ACTIONS (Add Money, FD Invest, Withdrawal, Redeem FD)
+    // =========================================================================
+    function openAddMoneyModal() {
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border border-emerald-500/25 fade-in">
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Add Money to Savings</h3>
+                <p class="text-xs text-slate-400">Requires Admin approval • Earns ${state.savingsInterestRate.toFixed(2)}% p.a. monthly</p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="submitAddMoney(event)">
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Amount (₹)</label>
+            <input id="modal-deposit-amt" type="number" min="100" step="any" required placeholder="e.g. 25000"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-lg font-semibold focus:outline-none focus:border-emerald-500 tabular-nums" />
+            <div class="grid grid-cols-4 gap-2 mt-3 mb-4">
+              ${[5000, 10000, 25000, 50000].map(amt => `
+                <button type="button" onclick="document.getElementById('modal-deposit-amt').value=${amt}"
+                  class="py-1.5 rounded-lg bg-slate-800/80 hover:bg-emerald-500/20 hover:text-emerald-300 border border-slate-700 text-xs font-medium transition">
+                  +₹${(amt/1000)}k
+                </button>
+              `).join('')}
+            </div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Payment Method</label>
+            <select id="modal-deposit-method" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 mb-3">
+              <option value="UPI (PhonePe / GPay)">UPI (PhonePe / GPay)</option>
+              <option value="Net Banking">Net Banking</option>
+              <option value="IMPS / NEFT Transfer">IMPS / NEFT Transfer</option>
+              <option value="Debit Card">Debit Card</option>
+            </select>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">UTR / Transaction Reference (Optional)</label>
+            <input id="modal-deposit-ref" type="text" placeholder="e.g. UTR1234567890"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 mb-4" />
+            <div class="flex items-start gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-200 mb-5">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0 mt-0.5"></i>
+              <span>Deposit request is sent to the Administrator for verification and credited to your Savings Balance once approved.</span>
+            </div>
+            <div class="flex gap-3">
+              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium transition">Cancel</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/20 transition">Submit for Approval</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitAddMoney(e, sourcePrefix = 'modal-deposit') {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const amtInput = document.getElementById(sourcePrefix + '-amt');
+      const methodInput = document.getElementById(sourcePrefix + '-method');
+      const refInput = document.getElementById(sourcePrefix + '-ref');
+      const amt = parseFloat(amtInput.value);
+      const method = methodInput ? methodInput.value : 'UPI';
+      const reference = refInput ? refInput.value.trim() : '';
+
+      if (isNaN(amt) || amt < 100) {
+        showToast('Minimum deposit amount is ₹100.', 'warning');
+        return;
+      }
+      if (!Array.isArray(state.deposits)) state.deposits = [];
+      const depId = uid('DEP');
+      const nowIso = new Date().toISOString();
+      state.deposits.unshift({
+        id: depId,
+        userId: user.id,
+        userName: user.name,
+        accountNo: user.accountNo,
+        amount: amt,
+        method,
+        reference: reference || ('REF-' + Math.floor(100000 + Math.random() * 899999)),
+        date: nowIso,
+        status: 'Pending',
+        adminNote: '',
+        processedAt: null
+      });
+      state.transactions.unshift({
+        id: uid('TX'),
+        userId: user.id,
+        type: 'deposit_request',
+        title: `Deposit Request (${depId}) via ${method}`,
+        amount: amt,
+        balanceAfter: user.savingsBalance,
+        timestamp: nowIso,
+        status: 'Pending'
+      });
+      saveState();
+      closeModal();
+      showToast(`Deposit request ${depId} (${fmtINR(amt)}) submitted for Admin approval!`, 'info');
+      render();
+    }
+
+    function openAdminDepositDecisionModal(depId, decision) {
+      const d = (state.deposits || []).find(x => x.id === depId);
+      if (!d || d.status !== 'Pending') return;
+      const isApprove = decision === 'Approved';
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border ${isApprove ? 'border-emerald-500/30' : 'border-rose-500/30'} fade-in">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl ${isApprove ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'} flex items-center justify-center">
+              <i data-lucide="${isApprove ? 'check-circle' : 'x-circle'}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">${isApprove ? 'Approve' : 'Reject'} Deposit</h3>
+              <p class="text-xs text-slate-400">${escapeHtml(d.id)} • ${escapeHtml(d.userName)}</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5 text-sm mb-4">
+            <div class="flex justify-between"><span class="text-slate-400">Amount to Credit</span><span class="text-emerald-400 font-bold tabular-nums">+${fmtINR(d.amount)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Method</span><span class="text-slate-200">${escapeHtml(d.method)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Reference / UTR</span><span class="text-slate-200 font-mono text-xs">${escapeHtml(d.reference || '—')}</span></div>
+          </div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Admin Note ${isApprove ? '(Optional)' : '(Recommended)'}</label>
+          <input id="admin-dep-decision-note" type="text" placeholder="${isApprove ? 'e.g. Payment verified in bank statement' : 'e.g. Payment reference not received'}"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500 mb-5" />
+          <div class="flex gap-3">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium">Cancel</button>
+            <button onclick="executeAdminDepositDecision('${d.id}', '${decision}')"
+              class="flex-1 py-2.5 rounded-xl font-semibold text-sm ${isApprove ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-rose-500 hover:bg-rose-400 text-white'} transition">
+              ${isApprove ? 'Approve & Credit Savings' : 'Confirm Rejection'}
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeAdminDepositDecision(depId, decision) {
+      const d = (state.deposits || []).find(x => x.id === depId);
+      const user = getUserById(d?.userId);
+      if (!d || !user || d.status !== 'Pending') return;
+      const note = (document.getElementById('admin-dep-decision-note')?.value || '').trim();
+      d.status = decision;
+      d.adminNote = note || (decision === 'Approved' ? 'Deposit verified & credited by Admin' : 'Rejected — payment not verified');
+      d.processedAt = new Date().toISOString();
+
+      if (decision === 'Approved') {
+        user.savingsBalance = +(Number(user.savingsBalance) + d.amount).toFixed(2);
+        state.transactions.unshift({
+          id: uid('TX'),
+          userId: user.id,
+          type: 'deposit',
+          title: `Deposit Approved (${d.id}) via ${d.method}`,
+          amount: d.amount,
+          balanceAfter: user.savingsBalance,
+          timestamp: d.processedAt,
+          status: 'Completed'
+        });
+        showToast(`Approved! ${fmtINR(d.amount)} credited to ${user.name}'s Savings Account.`, 'success');
+      } else {
+        state.transactions.unshift({
+          id: uid('TX'),
+          userId: user.id,
+          type: 'deposit_rejected',
+          title: `Deposit Rejected (${d.id})`,
+          amount: 0,
+          balanceAfter: user.savingsBalance,
+          timestamp: d.processedAt,
+          status: 'Rejected'
+        });
+        showToast(`Rejected deposit ${d.id} for ${user.name}.`, 'info');
+      }
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function openWithdrawModal() {
+      const user = getCurrentUser();
+      const avail = getAvailableBalance(user);
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border border-amber-500/25 fade-in">
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Request Withdrawal</h3>
+                <p class="text-xs text-slate-400">Available: <span class="text-emerald-400 font-semibold">${fmtINR(avail)}</span></p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="submitWithdrawal(event)">
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Amount (₹)</label>
+            <input id="modal-wdr-amt" type="number" min="100" max="${avail}" step="any" required placeholder="e.g. 10000"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-lg font-semibold focus:outline-none focus:border-amber-500 tabular-nums mb-3" />
+            <div class="grid grid-cols-2 gap-3 mb-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Transfer Mode</label>
+                <select id="modal-wdr-method" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                  <option value="UPI Transfer">UPI Transfer</option>
+                  <option value="IMPS / Bank">IMPS / Bank</option>
+                  <option value="NEFT Transfer">NEFT Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Bank / UPI ID</label>
+                <input id="modal-wdr-dest" type="text" required placeholder="name@upi or A/C"
+                  class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Note / Purpose (Optional)</label>
+            <input id="modal-wdr-note" type="text" placeholder="e.g. Personal expense"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500 mb-4" />
+            <div class="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 mb-5">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0 mt-0.5"></i>
+              <span>Funds are securely placed on hold and released once an Administrator approves your request. If rejected, the hold is refunded immediately.</span>
+            </div>
+            <div class="flex gap-3">
+              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium transition">Cancel</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-semibold text-sm shadow-lg shadow-amber-500/20 transition">Submit Request</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitWithdrawal(e, prefix = 'modal-wdr') {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const amt = parseFloat(document.getElementById(prefix + '-amt').value);
+      const method = document.getElementById(prefix + '-method').value;
+      const bankDetails = document.getElementById(prefix + '-dest').value.trim();
+      const note = document.getElementById(prefix + '-note').value.trim();
+      const avail = getAvailableBalance(user);
+
+      if (isNaN(amt) || amt < 100) {
+        showToast('Minimum withdrawal amount is ₹100.', 'warning');
+        return;
+      }
+      if (amt > avail) {
+        showToast(`Insufficient available balance (${fmtINR(avail)}).`, 'error');
+        return;
+      }
+      if (!bankDetails) {
+        showToast('Please enter destination UPI ID or bank account details.', 'warning');
+        return;
+      }
+
+      const wdrId = uid('WDR');
+      user.heldBalance = +(Number(user.heldBalance) + amt).toFixed(2);
+      state.withdrawals.unshift({
+        id: wdrId,
+        userId: user.id,
+        userName: user.name,
+        accountNo: user.accountNo,
+        amount: amt,
+        method,
+        bankDetails,
+        note: note || 'Client withdrawal request',
+        date: new Date().toISOString(),
+        status: 'Pending',
+        adminNote: '',
+        processedAt: null
+      });
+      state.transactions.unshift({
+        id: uid('TX'),
+        userId: user.id,
+        type: 'withdrawal_request',
+        title: `Withdrawal Hold (${wdrId})`,
+        amount: -amt,
+        balanceAfter: getAvailableBalance(user),
+        timestamp: new Date().toISOString(),
+        status: 'Pending'
+      });
+      saveState();
+      closeModal();
+      showToast(`Withdrawal request ${wdrId} submitted for Admin approval.`, 'warning');
+      render();
+    }
+
+    function investInFD(planId, customAmount) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const plan = state.fdPlans.find(p => p.id === (planId || state.calcPlanId));
+      const amt = parseFloat(customAmount !== undefined ? customAmount : state.calcAmount);
+      if (!plan) return;
+      if (isNaN(amt) || amt < plan.minAmount) {
+        showToast(`Minimum investment for ${plan.name} is ${fmtINR(plan.minAmount)}.`, 'warning');
+        return;
+      }
+      const avail = getAvailableBalance(user);
+      if (amt > avail) {
+        showToast(`Insufficient available savings balance (${fmtINR(avail)}). Please add money first.`, 'error');
+        return;
+      }
+      const startIso = new Date().toISOString();
+      const matIso = addMonths(startIso, plan.tenureMonths);
+      const payoutType = state.calcPayoutType || 'maturity';
+      const monthlyInterest = +(amt * (plan.rate / 100 / 12)).toFixed(2);
+      const matAmt = payoutType === 'monthly'
+        ? +amt.toFixed(2) // Monthly Payout (non-cumulative): Principal returned at maturity
+        : +calcFDMaturity(amt, plan.rate, plan.tenureMonths).toFixed(2);
+
+      user.savingsBalance = +(Number(user.savingsBalance) - amt).toFixed(2);
+      const fd = {
+        id: uid('FD'),
+        userId: user.id,
+        planName: plan.name,
+        principal: amt,
+        rate: plan.rate,
+        tenureMonths: plan.tenureMonths,
+        payoutType,
+        monthlyInterest: payoutType === 'monthly' ? monthlyInterest : 0,
+        monthsCredited: 0,
+        totalInterestCredited: 0,
+        startDate: startIso,
+        maturityDate: matIso,
+        maturityAmount: matAmt,
+        status: 'Active'
+      };
+      state.fixedDeposits.unshift(fd);
+      const payoutLabel = payoutType === 'monthly' ? 'Monthly Payout' : 'At Maturity';
+      state.transactions.unshift({
+        id: uid('TX'),
+        userId: user.id,
+        type: 'fd_create',
+        title: `Opened FD — ${plan.name} (${plan.tenureMonths}m @ ${plan.rate}% • ${payoutLabel})`,
+        amount: -amt,
+        balanceAfter: user.savingsBalance,
+        timestamp: startIso,
+        status: 'Completed'
+      });
+      saveState();
+      showToast(payoutType === 'monthly'
+        ? `FD ${fd.id} opened with Monthly Payout (+${fmtINR(monthlyInterest)}/mo to Savings)!`
+        : `FD ${fd.id} opened! Principal ${fmtINR(amt)} → Maturity ${fmtINR(matAmt)}.`, 'success');
+      render();
+    }
+
+    function confirmRedeemFD(fdId) {
+      const fd = state.fixedDeposits.find(f => f.id === fdId);
+      if (!fd || fd.status !== 'Active') return;
+      const nowMs = Date.now();
+      const startMs = new Date(fd.startDate).getTime();
+      const matMs = new Date(fd.maturityDate).getTime();
+      const elapsedDays = Math.max(0, Math.floor((nowMs - startMs) / 86400000));
+      const isMature = nowMs >= matMs;
+      const savingsRate = Number(state.savingsInterestRate) || 0;
+      const isMonthlyFD = fd.payoutType === 'monthly';
+      const alreadyPaidMonthly = isMonthlyFD
+        ? +(Number(fd.totalInterestCredited) || ((Number(fd.monthsCredited) || 0) * +(fd.principal * (fd.rate / 100 / 12)).toFixed(2))).toFixed(2)
+        : 0;
+      const eligibleInterest = isMature
+        ? (isMonthlyFD ? 0 : Math.max(0, fd.maturityAmount - fd.principal))
+        : +(fd.principal * (savingsRate / 100) * (elapsedDays / 365)).toFixed(2);
+      // For premature withdrawal of a Monthly Payout FD, deduct already-paid monthly interest from (Principal + Eligible Savings Interest)
+      const netInterestAdjustment = (!isMature && isMonthlyFD)
+        ? +(eligibleInterest - alreadyPaidMonthly).toFixed(2)
+        : +Math.max(0, eligibleInterest).toFixed(2);
+      const payout = Math.max(0, +(fd.principal + netInterestAdjustment).toFixed(2));
+
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border ${isMature ? 'border-emerald-500/30' : 'border-amber-500/30'} fade-in">
+          <h3 class="text-lg font-bold text-white mb-1">${isMature ? 'Redeem Matured FD' : 'Premature FD Withdrawal'}</h3>
+          <p class="text-xs text-slate-400 mb-4">${escapeHtml(fd.planName)} • ${escapeHtml(fd.id)} (${fmtDate(fd.startDate)} → ${fmtDate(fd.maturityDate)})</p>
+          <div class="space-y-2 p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-sm mb-4">
+            <div class="flex justify-between"><span class="text-slate-400">Principal</span><span class="text-white font-semibold tabular-nums">${fmtINR(fd.principal)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Days Elapsed</span><span class="text-slate-200 font-medium tabular-nums">${elapsedDays} day${elapsedDays !== 1 ? 's' : ''}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Interest Rate Applied</span><span class="font-semibold ${isMature ? 'text-emerald-400' : 'text-amber-300'}">${isMature ? fd.rate.toFixed(2) + '% p.a. (FD)' : savingsRate.toFixed(2) + '% p.a. (Savings)'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">${isMature ? 'Interest Earned' : 'Eligible Interest (Savings Rate)'}</span><span class="text-emerald-400 font-semibold tabular-nums">+${fmtINR(eligibleInterest)}</span></div>
+            ${(!isMature && isMonthlyFD) ? `
+              <div class="flex justify-between"><span class="text-rose-300">Already Paid Monthly Interest</span><span class="text-rose-400 font-semibold tabular-nums">-${fmtINR(alreadyPaidMonthly)}</span></div>
+              <div class="flex justify-between text-xs pt-1 border-t border-slate-800/70">
+                <span class="${netInterestAdjustment < 0 ? 'text-amber-300' : 'text-emerald-300'}">${netInterestAdjustment < 0 ? 'Deducted from Principal' : 'Net Additional Interest'}</span>
+                <span class="font-bold tabular-nums ${netInterestAdjustment < 0 ? 'text-rose-400' : 'text-emerald-400'}">${netInterestAdjustment < 0 ? '' : '+'}${fmtINR(netInterestAdjustment)}</span>
+              </div>
+            ` : ''}
+            ${!isMature ? `<div class="pt-2 border-t border-slate-800/70 text-[11px] text-amber-200/90">Premature redemption rule: Only the Savings Account rate (${savingsRate.toFixed(2)}% p.a.) applies${isMonthlyFD ? ', and any monthly FD interest already paid is deducted from the principal settlement.' : '.'}</div>` : ''}
+            <div class="pt-2 border-t border-slate-800 flex justify-between font-bold text-base">
+              <span class="text-white">Credit to Savings</span>
+              <span class="text-emerald-400 tabular-nums">${fmtINR(payout)}</span>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium">Cancel</button>
+            <button onclick="executeRedeemFD('${fd.id}', ${payout}, ${isMature})" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">Credit Savings</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeRedeemFD(fdId, payout, isMature) {
+      const fd = state.fixedDeposits.find(f => f.id === fdId);
+      const user = getUserById(fd?.userId);
+      if (!fd || !user) return;
+      fd.status = isMature ? 'Matured' : 'Broken';
+      user.savingsBalance = +(Number(user.savingsBalance) + payout).toFixed(2);
+      state.transactions.unshift({
+        id: uid('TX'),
+        userId: user.id,
+        type: 'fd_mature',
+        title: `${isMature ? 'Matured' : 'Closed'} FD — ${fd.planName} (${fd.id})`,
+        amount: payout,
+        balanceAfter: user.savingsBalance,
+        timestamp: new Date().toISOString(),
+        status: 'Completed'
+      });
+      saveState();
+      closeModal();
+      showToast(`${fmtINR(payout)} credited to Savings Account from FD ${fd.id}.`, 'success');
+      render();
+    }
+
+    // =========================================================================
+    // ADMIN ACTIONS (Approvals, Monthly Interest Engine, Rates, Client Credit)
+    // =========================================================================
+    function openAdminDecisionModal(wdrId, decision) {
+      const w = state.withdrawals.find(x => x.id === wdrId);
+      if (!w || w.status !== 'Pending') return;
+      const isApprove = decision === 'Approved';
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border ${isApprove ? 'border-emerald-500/30' : 'border-rose-500/30'} fade-in">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl ${isApprove ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'} flex items-center justify-center">
+              <i data-lucide="${isApprove ? 'check-circle' : 'x-circle'}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">${isApprove ? 'Approve' : 'Reject'} Withdrawal</h3>
+              <p class="text-xs text-slate-400">${escapeHtml(w.id)} • ${escapeHtml(w.userName)}</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5 text-sm mb-4">
+            <div class="flex justify-between"><span class="text-slate-400">Amount</span><span class="text-white font-bold tabular-nums">${fmtINR(w.amount)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Method</span><span class="text-slate-200">${escapeHtml(w.method)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Destination</span><span class="text-slate-200">${escapeHtml(w.bankDetails)}</span></div>
+          </div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Admin Note ${isApprove ? '(Optional)' : '(Recommended)'}</label>
+          <input id="admin-decision-note" type="text" placeholder="${isApprove ? 'e.g. Verified & paid via IMPS' : 'e.g. Invalid UPI ID — refunded'}"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500 mb-5" />
+          <div class="flex gap-3">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium">Cancel</button>
+            <button onclick="executeAdminDecision('${w.id}', '${decision}')"
+              class="flex-1 py-2.5 rounded-xl font-semibold text-sm ${isApprove ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-rose-500 hover:bg-rose-400 text-white'} transition">
+              ${isApprove ? 'Confirm Approval' : 'Confirm Rejection'}
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeAdminDecision(wdrId, decision) {
+      const w = state.withdrawals.find(x => x.id === wdrId);
+      const user = getUserById(w?.userId);
+      if (!w || !user || w.status !== 'Pending') return;
+      const note = (document.getElementById('admin-decision-note')?.value || '').trim();
+
+      w.status = decision;
+      w.adminNote = note || (decision === 'Approved' ? 'Approved & disbursed by Admin' : 'Rejected — funds released back');
+      w.processedAt = new Date().toISOString();
+
+      // Release held balance
+      user.heldBalance = Math.max(0, +(Number(user.heldBalance) - w.amount).toFixed(2));
+
+      if (decision === 'Approved') {
+        user.savingsBalance = Math.max(0, +(Number(user.savingsBalance) - w.amount).toFixed(2));
+        state.transactions.unshift({
+          id: uid('TX'),
+          userId: user.id,
+          type: 'withdrawal_approved',
+          title: `Withdrawal Approved (${w.id})`,
+          amount: -w.amount,
+          balanceAfter: user.savingsBalance,
+          timestamp: w.processedAt,
+          status: 'Completed'
+        });
+        showToast(`Approved ${fmtINR(w.amount)} withdrawal for ${user.name}.`, 'success');
+      } else {
+        state.transactions.unshift({
+          id: uid('TX'),
+          userId: user.id,
+          type: 'withdrawal_rejected',
+          title: `Withdrawal Rejected & Released (${w.id})`,
+          amount: 0,
+          balanceAfter: user.savingsBalance,
+          timestamp: w.processedAt,
+          status: 'Rejected'
+        });
+        showToast(`Rejected ${w.id}. Held balance released back to ${user.name}.`, 'info');
+      }
+
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function getNextCycleLabel() {
+      const base = new Date(2026, 11, 1); // Dec 2026
+      base.setMonth(base.getMonth() + state.cycleMonthOffset);
+      return base.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    }
+
+    function getNextFirstOfMonthDate() {
+      const now = new Date();
+      const nextFirst = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      return nextFirst.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function toggleAutoInterest() {
+      state.autoInterestEnabled = !state.autoInterestEnabled;
+      saveState();
+      showToast(`Auto monthly interest (1st of every month) ${state.autoInterestEnabled ? 'enabled' : 'paused'}.`, 'info');
+      render();
+    }
+
+    function getNextFDPayoutDateLabel(fd) {
+      if (!fd || fd.payoutType !== 'monthly' || fd.status !== 'Active') return '—';
+      const paid = Number(fd.monthsCredited) || 0;
+      if (paid >= Number(fd.tenureMonths)) return 'All paid';
+      const d = new Date(fd.startDate);
+      d.setMonth(d.getMonth() + paid + 1);
+      return fmtDate(d.toISOString());
+    }
+
+    function autoCreditElapsedMonthlyFDInterest(silent = false) {
+      const now = new Date();
+      let totalCreditedAll = 0;
+      let payoutsCount = 0;
+
+      state.fixedDeposits.forEach(fd => {
+        if (fd.status !== 'Active' || fd.payoutType !== 'monthly') return;
+        const owner = getUserById(fd.userId);
+        if (!owner) return;
+
+        const start = new Date(fd.startDate);
+        const mat = new Date(fd.maturityDate);
+        const effectiveNow = now < mat ? now : mat;
+
+        // Calculate completed monthly cycles since investment date
+        let monthsElapsed = (effectiveNow.getFullYear() - start.getFullYear()) * 12 + (effectiveNow.getMonth() - start.getMonth());
+        if (effectiveNow.getDate() < start.getDate()) monthsElapsed -= 1;
+        monthsElapsed = Math.max(0, Math.min(Number(fd.tenureMonths) || 0, monthsElapsed));
+
+        const alreadyCredited = Number(fd.monthsCredited) || 0;
+        const dueMonths = monthsElapsed - alreadyCredited;
+        if (dueMonths <= 0) return;
+
+        const monthlyAmt = +(fd.principal * (fd.rate / 100 / 12)).toFixed(2);
+        if (monthlyAmt <= 0) return;
+
+        for (let m = alreadyCredited + 1; m <= monthsElapsed; m++) {
+          const creditDate = new Date(start);
+          creditDate.setMonth(creditDate.getMonth() + m);
+          const cycleLbl = creditDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+          owner.savingsBalance = +(Number(owner.savingsBalance) + monthlyAmt).toFixed(2);
+          fd.totalInterestCredited = +((Number(fd.totalInterestCredited) || 0) + monthlyAmt).toFixed(2);
+          fd.monthsCredited = m;
+          totalCreditedAll = +(totalCreditedAll + monthlyAmt).toFixed(2);
+          payoutsCount++;
+          state.transactions.unshift({
+            id: uid('TX'),
+            userId: owner.id,
+            type: 'interest_credit',
+            title: `Auto FD Monthly Interest — ${fd.planName} (${fd.id} • ${cycleLbl})`,
+            amount: monthlyAmt,
+            balanceAfter: owner.savingsBalance,
+            timestamp: creditDate.toISOString(),
+            status: 'Completed'
+          });
+        }
+      });
+
+      if (payoutsCount > 0) {
+        saveState();
+        if (!silent) {
+          setTimeout(() => {
+            showToast(`Auto FD interest credited to Savings: +${fmtINR(totalCreditedAll)} (${payoutsCount} monthly payout${payoutsCount > 1 ? 's' : ''}).`, 'success');
+          }, 350);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function autoMatureCompletedFDs(silent = false) {
+      const nowMs = Date.now();
+      let maturedCount = 0;
+      let totalCredited = 0;
+
+      state.fixedDeposits.forEach(fd => {
+        if (fd.status !== 'Active') return;
+        const matMs = new Date(fd.maturityDate).getTime();
+        if (isNaN(matMs) || nowMs < matMs) return;
+
+        const owner = getUserById(fd.userId);
+        if (!owner) return;
+
+        const isMonthlyFD = fd.payoutType === 'monthly';
+        const payout = isMonthlyFD
+          ? +Number(fd.principal).toFixed(2) // Monthly interest already credited on FD anniversary dates
+          : +Number(fd.maturityAmount).toFixed(2);
+
+        fd.status = 'Matured';
+        fd.maturedAt = new Date().toISOString();
+        owner.savingsBalance = +(Number(owner.savingsBalance) + payout).toFixed(2);
+        totalCredited = +(totalCredited + payout).toFixed(2);
+        maturedCount++;
+
+        state.transactions.unshift({
+          id: uid('TX'),
+          userId: owner.id,
+          type: 'fd_mature',
+          title: `Auto-Matured FD — ${fd.planName} (${fd.id})${isMonthlyFD ? ' [Principal Returned]' : ''}`,
+          amount: payout,
+          balanceAfter: owner.savingsBalance,
+          timestamp: new Date().toISOString(),
+          status: 'Completed'
+        });
+      });
+
+      if (maturedCount > 0) {
+        saveState();
+        if (!silent) {
+          setTimeout(() => {
+            showToast(`${maturedCount} matured FD${maturedCount > 1 ? 's' : ''} auto-closed! ${fmtINR(totalCredited)} deposited to Savings Account.`, 'success');
+          }, 450);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function checkAndAutoCreditMonthlyInterest() {
+      if (!state.autoInterestEnabled) return false;
+      const now = new Date();
+      const currentYYYYMM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      if (!state.lastAutoInterestYYYYMM) {
+        state.lastAutoInterestYYYYMM = currentYYYYMM;
+        saveState();
+        return false;
+      }
+      if (currentYYYYMM <= state.lastAutoInterestYYYYMM) return false;
+
+      // Credit monthly interest automatically for the 1st of the new month
+      const clients = getClients();
+      const rate = Number(state.savingsInterestRate) || 0;
+      const cycleDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      const cycleLabel = '01 ' + cycleDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+      let totalPaid = 0;
+      let count = 0;
+
+      clients.forEach(c => {
+        const bal = Number(c.savingsBalance) || 0;
+        if (bal > 0) {
+          const monthlyInterest = +(bal * (rate / 100 / 12)).toFixed(2);
+          c.savingsBalance = +(bal + monthlyInterest).toFixed(2);
+          totalPaid = +(totalPaid + monthlyInterest).toFixed(2);
+          count++;
+          state.transactions.unshift({
+            id: uid('TX'),
+            userId: c.id,
+            type: 'interest_credit',
+            title: `Auto Monthly Interest (${cycleLabel}) @ ${rate.toFixed(2)}%`,
+            amount: monthlyInterest,
+            balanceAfter: c.savingsBalance,
+            timestamp: cycleDate.toISOString(),
+            status: 'Completed'
+          });
+        }
+      });
+
+      state.lastAutoInterestYYYYMM = currentYYYYMM;
+      if (count > 0) {
+        state.interestHistory.unshift({
+          id: uid('INT'),
+          cycle: `${cycleLabel} (Auto)`,
+          rate,
+          accountsCredited: count,
+          totalPaid,
+          date: now.toISOString()
+        });
+        state.lastInterestCycle = cycleLabel;
+        saveState();
+        setTimeout(() => {
+          showToast(`Auto Monthly Interest (${cycleLabel}) credited: ${fmtINR(totalPaid)} across ${count} accounts.`, 'success');
+        }, 400);
+        return true;
+      }
+      saveState();
+      return false;
+    }
+
+    function openAdminEditFDModal(fdId) {
+      const fd = state.fixedDeposits.find(f => f.id === fdId);
+      if (!fd) return;
+      const owner = getUserById(fd.userId);
+      const startVal = new Date(fd.startDate).toISOString().slice(0, 10);
+      const matVal = new Date(fd.maturityDate).toISOString().slice(0, 10);
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border border-indigo-500/35 fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-white">Edit FD Dates</h3>
+              <p class="text-xs text-slate-400">${escapeHtml(owner ? owner.name : fd.userId)} • ${escapeHtml(fd.planName)} (${escapeHtml(fd.id)})</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="executeAdminEditFD(event, '${fd.id}')" class="space-y-4">
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex justify-between text-xs">
+              <span class="text-slate-400">Principal: <strong class="text-white tabular-nums">${fmtINR(fd.principal)}</strong></span>
+              <span class="text-slate-400">FD Rate: <strong class="text-emerald-400">${fd.rate.toFixed(2)}% p.a.</strong></span>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Investment Date (Start Date)</label>
+              <input id="edit-fd-start" type="date" required value="${startVal}"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Maturity Date</label>
+              <input id="edit-fd-mat" type="date" required value="${matVal}"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+            </div>
+            <p class="text-[11px] text-slate-400">Saving updates the FD tenure and recalculates maturity value automatically using quarterly compounding.</p>
+            <div class="flex gap-3">
+              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium">Cancel</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">Save Dates</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function executeAdminEditFD(e, fdId) {
+      e.preventDefault();
+      const fd = state.fixedDeposits.find(f => f.id === fdId);
+      if (!fd) return;
+      const sVal = document.getElementById('edit-fd-start').value;
+      const mVal = document.getElementById('edit-fd-mat').value;
+      if (!sVal || !mVal) return;
+      const sDate = new Date(sVal + 'T00:00:00Z');
+      const mDate = new Date(mVal + 'T00:00:00Z');
+      if (mDate <= sDate) {
+        showToast('Maturity date must be after the investment date.', 'error');
+        return;
+      }
+      const diffDays = (mDate.getTime() - sDate.getTime()) / 86400000;
+      const newMonths = Math.max(1, Math.round(diffDays / 30.4375));
+      const isMonthly = fd.payoutType === 'monthly';
+      const monthlyInt = +(fd.principal * (fd.rate / 100 / 12)).toFixed(2);
+      const newMaturityAmt = isMonthly
+        ? +fd.principal.toFixed(2)
+        : +calcFDMaturity(fd.principal, fd.rate, newMonths).toFixed(2);
+      fd.startDate = sDate.toISOString();
+      fd.maturityDate = mDate.toISOString();
+      fd.tenureMonths = newMonths;
+      fd.maturityAmount = newMaturityAmt;
+      if (isMonthly) fd.monthlyInterest = monthlyInt;
+      saveState();
+      const autoPaid = autoCreditElapsedMonthlyFDInterest(false);
+      const autoMat = autoMatureCompletedFDs(false);
+      closeModal();
+      showToast(`FD ${fd.id} dates updated (${fmtDate(fd.startDate)} → ${fmtDate(fd.maturityDate)})${autoMat ? ' & auto-matured to Savings!' : autoPaid ? ' & elapsed interest credited!' : '.'}`, 'success');
+      render();
+    }
+
+    function runMonthlyInterestPayout() {
+      const clients = getClients();
+      const rate = Number(state.savingsInterestRate) || 0;
+      const cycleLabel = getNextCycleLabel();
+      let totalPaid = 0;
+      let count = 0;
+      const details = [];
+
+      clients.forEach(c => {
+        const bal = Number(c.savingsBalance) || 0;
+        if (bal > 0) {
+          const monthlyInterest = +(bal * (rate / 100 / 12)).toFixed(2);
+          c.savingsBalance = +(bal + monthlyInterest).toFixed(2);
+          totalPaid = +(totalPaid + monthlyInterest).toFixed(2);
+          count++;
+          details.push({ name: c.name, interest: monthlyInterest, newBalance: c.savingsBalance });
+          state.transactions.unshift({
+            id: uid('TX'),
+            userId: c.id,
+            type: 'interest_credit',
+            title: `Monthly Savings Interest (${cycleLabel}) @ ${rate.toFixed(2)}%`,
+            amount: monthlyInterest,
+            balanceAfter: c.savingsBalance,
+            timestamp: new Date().toISOString(),
+            status: 'Completed'
+          });
+        }
+      });
+
+      state.interestHistory.unshift({
+        id: uid('INT'),
+        cycle: cycleLabel,
+        rate,
+        accountsCredited: count,
+        totalPaid,
+        date: new Date().toISOString()
+      });
+      state.lastInterestCycle = cycleLabel;
+      state.cycleMonthOffset += 1;
+      saveState();
+
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border border-emerald-500/35 fade-in">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">Monthly Interest Credited!</h3>
+              <p class="text-xs text-slate-400">Cycle: ${escapeHtml(cycleLabel)} • Rate: ${rate.toFixed(2)}% p.a.</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex justify-between items-center mb-4">
+            <span class="text-sm text-emerald-200">Total Distributed (${count} accounts)</span>
+            <span class="text-lg font-bold text-emerald-400 tabular-nums">+${fmtINR(totalPaid)}</span>
+          </div>
+          <div class="space-y-2 max-h-48 overflow-y-auto mb-5">
+            ${details.map(d => `
+              <div class="flex justify-between items-center text-xs px-3 py-2 rounded-lg bg-slate-900/80 border border-slate-800">
+                <span class="text-slate-200 font-medium">${escapeHtml(d.name)}</span>
+                <span class="text-emerald-400 font-semibold tabular-nums">+${fmtINR(d.interest)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm">Done</button>
+        </div>
+      `);
+      render();
+    }
+
+    function saveRates(e) {
+      e.preventDefault();
+      const sRate = parseFloat(document.getElementById('rate-savings').value);
+      if (!isNaN(sRate) && sRate >= 0 && sRate <= 25) {
+        state.savingsInterestRate = +sRate.toFixed(2);
+      }
+      state.fdPlans.forEach(p => {
+        const el = document.getElementById('rate-' + p.id);
+        if (el) {
+          const v = parseFloat(el.value);
+          if (!isNaN(v) && v >= 0 && v <= 25) p.rate = +v.toFixed(2);
+        }
+      });
+      saveState();
+      showToast('Interest rates updated across all Savings & FD plans!', 'success');
+      render();
+    }
+
+    function openAdminCreditModal(userId) {
+      const u = getUserById(userId);
+      if (!u) return;
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border border-indigo-500/30 fade-in">
+          <h3 class="text-lg font-bold text-white mb-1">Credit Funds to Client</h3>
+          <p class="text-xs text-slate-400 mb-4">${escapeHtml(u.name)} (${escapeHtml(u.accountNo)})</p>
+          <form onsubmit="executeAdminCredit(event, '${u.id}')">
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Amount (₹)</label>
+            <input id="admin-credit-amt" type="number" min="1" step="any" required placeholder="e.g. 10000"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-base font-semibold focus:outline-none focus:border-indigo-500 mb-3 tabular-nums" />
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Description</label>
+            <input id="admin-credit-note" type="text" value="Admin Manual Credit / Bonus" required
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500 mb-5" />
+            <div class="flex gap-3">
+              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium">Cancel</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">Credit Account</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function executeAdminCredit(e, userId) {
+      e.preventDefault();
+      const u = getUserById(userId);
+      const amt = parseFloat(document.getElementById('admin-credit-amt').value);
+      const note = document.getElementById('admin-credit-note').value.trim();
+      if (!u || isNaN(amt) || amt <= 0) return;
+      u.savingsBalance = +(Number(u.savingsBalance) + amt).toFixed(2);
+      state.transactions.unshift({
+        id: uid('TX'),
+        userId: u.id,
+        type: 'deposit',
+        title: note || 'Admin Manual Credit',
+        amount: amt,
+        balanceAfter: u.savingsBalance,
+        timestamp: new Date().toISOString(),
+        status: 'Completed'
+      });
+      saveState();
+      closeModal();
+      showToast(`Credited ${fmtINR(amt)} to ${u.name}.`, 'success');
+      render();
+    }
+
+    function exportCSV(isAdmin = false) {
+      const user = getCurrentUser();
+      const rows = (isAdmin ? state.transactions : state.transactions.filter(t => t.userId === user.id));
+      const header = ['Transaction ID', 'Client', 'Type', 'Description', 'Amount (INR)', 'Balance After (INR)', 'Status', 'Date'];
+      const lines = [header.join(',')];
+      rows.forEach(t => {
+        const u = getUserById(t.userId);
+        lines.push([
+          t.id,
+          `"${(u ? u.name : t.userId).replace(/"/g, '""')}"`,
+          t.type,
+          `"${t.title.replace(/"/g, '""')}"`,
+          t.amount,
+          t.balanceAfter,
+          t.status,
+          fmtDate(t.timestamp)
+        ].join(','));
+      });
+      const csvText = lines.join('\n');
+      const fileName = isAdmin ? 'auravault_global_ledger.csv' : 'auravault_my_transactions.csv';
+      if (nativeSaveFile(csvText, fileName, 'text/csv')) {
+        showToast('Saved to Downloads/AuraVault/' + fileName, 'success');
+        return;
+      }
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Transaction ledger exported to CSV!', 'success');
+    }
+
+    function resetDemoData() {
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-700 fade-in">
+          <h3 class="text-lg font-bold text-white mb-2">Reset Demo Data?</h3>
+          <p class="text-sm text-slate-400 mb-5">This restores all default accounts, Fixed Deposits, pending withdrawals, and interest cycles.</p>
+          <div class="flex gap-3">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-sm">Cancel</button>
+            <button onclick="localStorage.removeItem('${STORAGE_KEY}'); state=defaultState(); closeModal(); render(); showToast('Demo data reset to defaults.', 'info');"
+              class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm">Reset</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function backupDataJSON() {
+      const now = new Date().toISOString();
+      state.lastBackupAt = now;
+      saveState();
+      const payload = {
+        app: 'AuraVault',
+        version: '1.0',
+        exportedAt: now,
+        data: state
+      };
+      const jsonText = JSON.stringify(payload, null, 2);
+      const stamp = now.slice(0, 10);
+      const fileName = `auravault_backup_${stamp}.json`;
+      if (nativeSaveFile(jsonText, fileName, 'application/json')) {
+        showToast('Saved to Downloads/AuraVault/' + fileName, 'success');
+        if (state.activeView === 'admin_data') render();
+        return;
+      }
+      const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Backup downloaded: ${fileName}`, 'success');
+      if (state.activeView === 'admin_data') render();
+    }
+
+    function restoreDataJSON(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const incoming = parsed && parsed.data ? parsed.data : parsed;
+          if (!incoming || !Array.isArray(incoming.users) || !Array.isArray(incoming.fixedDeposits) || !Array.isArray(incoming.transactions)) {
+            showToast('Invalid backup file format. Please select an AuraVault JSON backup.', 'error');
+            return;
+          }
+          const currentUserId = state.currentUserId;
+          state = { ...defaultState(), ...incoming };
+          if (!state.users.some(u => u.id === currentUserId)) {
+            const admin = state.users.find(u => u.role === 'admin');
+            state.currentUserId = admin ? admin.id : null;
+          } else {
+            state.currentUserId = currentUserId;
+          }
+          state.activeView = state.currentUserId ? (getCurrentUser()?.role === 'admin' ? 'admin_data' : 'dashboard') : 'dashboard';
+          saveState();
+          showToast(`Backup restored successfully (${state.users.length} accounts, ${state.transactions.length} transactions).`, 'success');
+          render();
+        } catch (err) {
+          showToast('Could not parse backup JSON file.', 'error');
+        } finally {
+          inputEl.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openClearDataModal() {
+      const clientsCount = getClients().length;
+      const txCount = state.transactions.length;
+      const fdCount = state.fixedDeposits.length;
+      openModal(`
+        <div class="glass-strong rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-500/35 fade-in">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+              <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">Clear Platform Data</h3>
+              <p class="text-xs text-slate-400">${clientsCount} clients • ${fdCount} FDs • ${txCount} transactions</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed mb-4">
+            We recommend downloading a JSON backup before clearing data. Choose how you want to clear records:
+          </p>
+          <button onclick="backupDataJSON()" class="w-full mb-4 py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="download" class="w-4 h-4"></i> Download Backup First (JSON)
+          </button>
+          <div class="space-y-2.5 mb-5">
+            <button onclick="executeClearData('activity')" class="w-full text-left p-3.5 rounded-xl bg-slate-900/90 hover:bg-amber-500/10 border border-slate-700 hover:border-amber-500/40 transition">
+              <p class="text-sm font-bold text-amber-300">Clear Activity & Reset Balances to ₹0</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Keeps all client logins & rates, deletes all FDs, withdrawals, transactions, and interest history.</p>
+            </button>
+            <button onclick="executeClearData('all')" class="w-full text-left p-3.5 rounded-xl bg-slate-900/90 hover:bg-rose-500/10 border border-slate-700 hover:border-rose-500/40 transition">
+              <p class="text-sm font-bold text-rose-300">Wipe Everything (Keep Admin Only)</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Deletes all client accounts, balances, FDs, withdrawals, and ledgers for a completely blank system.</p>
+            </button>
+          </div>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium transition">Cancel</button>
+        </div>
+      `);
+    }
+
+    function executeClearData(mode) {
+      const admin = state.users.find(u => u.role === 'admin') || defaultState().users[0];
+      if (mode === 'all') {
+        state.users = [admin];
+      } else {
+        state.users.forEach(u => {
+          u.savingsBalance = 0;
+          u.heldBalance = 0;
+        });
+      }
+      state.deposits = [];
+      state.fixedDeposits = [];
+      state.withdrawals = [];
+      state.transactions = [];
+      state.interestHistory = [];
+      state.lastInterestCycle = 'Not run yet';
+      state.cycleMonthOffset = 0;
+      state.currentUserId = admin.id;
+      state.activeView = 'admin_data';
+      saveState();
+      closeModal();
+      showToast(mode === 'all' ? 'All client accounts and records wiped cleanly.' : 'All balances reset to ₹0 and activity cleared.', 'warning');
+      render();
+    }
+
+    // =========================================================================
+    // LOGIN VIEW
+    // =========================================================================
+    function renderLoginView() {
+      const tab = state.authTab;
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10">
+          <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden glass shadow-2xl border border-slate-700/60">
+            
+            <!-- Left Visual Showcase Panel -->
+            <div class="relative lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between bg-gradient-to-br from-slate-900 via-[#0E1629] to-indigo-950/60 min-h-[340px] lg:min-h-[640px] overflow-hidden">
+              <canvas id="login-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-90"></canvas>
+              
+              <div class="relative z-10 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                  <i data-lucide="vault" class="w-6 h-6 text-slate-950"></i>
+                </div>
+                <div>
+                  <span class="text-xl font-extrabold tracking-tight text-white">Aura<span class="text-emerald-400">Vault</span></span>
+                  <p class="text-[11px] text-slate-400 tracking-wider uppercase font-medium">Investment & Deposit Suite</p>
+                </div>
+              </div>
+
+              <div class="relative z-10 my-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-4">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Live Fixed Deposit & Monthly Interest Engine
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight mb-4">
+                  Grow wealth with <span class="bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">precision clarity</span>
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base max-w-lg leading-relaxed">
+                  Manage Savings Accounts, lock high-yield Fixed Deposits, track monthly interest credits, and process withdrawal approvals inside one unified Client & Admin platform.
+                </p>
+              </div>
+
+              <div class="relative z-10 grid grid-cols-3 gap-3 sm:gap-4">
+                <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-700/60 backdrop-blur-md">
+                  <p class="text-[11px] text-slate-400 uppercase font-medium">Max FD Rate</p>
+                  <p class="text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums mt-0.5">${Math.max(...state.fdPlans.map(p => p.rate)).toFixed(2)}%</p>
+                  <p class="text-[11px] text-slate-400">p.a. quarterly</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-700/60 backdrop-blur-md">
+                  <p class="text-[11px] text-slate-400 uppercase font-medium">Savings APY</p>
+                  <p class="text-xl sm:text-2xl font-bold text-indigo-400 tabular-nums mt-0.5">${state.savingsInterestRate.toFixed(2)}%</p>
+                  <p class="text-[11px] text-slate-400">Credited monthly</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-700/60 backdrop-blur-md">
+                  <p class="text-[11px] text-slate-400 uppercase font-medium">Pending Queue</p>
+                  <p class="text-xl sm:text-2xl font-bold text-amber-400 tabular-nums mt-0.5">${getPendingWithdrawalsCount()}</p>
+                  <p class="text-[11px] text-slate-400">Admin approvals</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Auth Form Panel -->
+            <div class="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-center bg-[#0D1422]">
+              <div class="flex p-1 rounded-xl bg-slate-900 border border-slate-800 mb-6">
+                <button onclick="setAuthTab('client')" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${tab === 'client' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                  Client Login
+                </button>
+                <button onclick="setAuthTab('admin')" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${tab === 'admin' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                  Admin Login
+                </button>
+                <button onclick="setAuthTab('register')" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${tab === 'register' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                  Register
+                </button>
+              </div>
+
+              ${tab === 'register' ? `
+                <h2 class="text-2xl font-bold text-white mb-1">Create Client Account</h2>
+                <p class="text-xs text-slate-400 mb-6">Start investing in Fixed Deposits & Savings in seconds.</p>
+                <form onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Full Name</label>
+                    <input id="reg-name" type="text" required placeholder="e.g. Siddharth Joshi"
+                      class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Email Address</label>
+                    <input id="reg-email" type="email" required placeholder="you@example.com"
+                      class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
+                    <input id="reg-password" type="password" required minlength="4" placeholder="Create password"
+                      class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500" />
+                  </div>
+                  <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg transition">
+                    Create Account
+                  </button>
+                </form>
+              ` : `
+                <h2 class="text-2xl font-bold text-white mb-1">${tab === 'admin' ? 'Administrator Portal' : 'Welcome Back'}</h2>
+                <p class="text-xs text-slate-400 mb-6">${tab === 'admin' ? 'Approve withdrawals, trigger monthly interest & manage rates.' : 'Sign in to view your Savings Account & Fixed Deposits.'}</p>
+                
+                <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Email Address</label>
+                    <input id="login-email" type="email" required value="${tab === 'admin' ? 'admin@auravault.in' : 'aarav.mehta@example.com'}"
+                      class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
+                    <input id="login-password" type="password" required value="${tab === 'admin' ? 'admin123' : 'client123'}"
+                      class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+                  </div>
+                  <button type="submit" class="w-full py-3 rounded-xl ${tab === 'admin' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950' : 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white'} font-semibold text-sm shadow-lg hover:opacity-95 transition">
+                    Sign In to ${tab === 'admin' ? 'Admin Console' : 'Client Portal'}
+                  </button>
+                </form>
+
+                <div class="mt-6 pt-5 border-t border-slate-800">
+                  <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-3">Quick 1-Click Demo Access</p>
+                  <div class="space-y-2">
+                    <button onclick="quickLogin('aarav.mehta@example.com', 'client123')"
+                      class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-indigo-500/15 border border-slate-800 hover:border-indigo-500/40 transition text-left">
+                      <div>
+                        <p class="text-xs font-semibold text-white">Aarav Mehta (Client)</p>
+                        <p class="text-[11px] text-slate-400">aarav.mehta@example.com</p>
+                      </div>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium">Client</span>
+                    </button>
+                    <button onclick="quickLogin('admin@auravault.in', 'admin123')"
+                      class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-emerald-500/15 border border-slate-800 hover:border-emerald-500/40 transition text-left">
+                      <div>
+                        <p class="text-xs font-semibold text-white">Vikram Kulkarni (Admin)</p>
+                        <p class="text-[11px] text-slate-400">admin@auravault.in</p>
+                      </div>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Admin</span>
+                    </button>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // APP SHELL (SIDEBAR + TOPBAR)
+    // =========================================================================
+    function renderShell(user, contentHtml) {
+      const isAdmin = user.role === 'admin';
+      const pendingCount = getTotalPendingApprovalsCount();
+
+      const navItems = isAdmin ? [
+        { id: 'admin_overview', label: 'Admin Overview', icon: 'layout-dashboard' },
+        { id: 'admin_approvals', label: 'Approvals Queue', icon: 'shield-check', badge: pendingCount },
+        { id: 'admin_clients', label: 'Client Accounts', icon: 'users' },
+        { id: 'admin_fds', label: 'Client FDs', icon: 'landmark' },
+        { id: 'admin_rates', label: 'Rates & Interest', icon: 'sliders-horizontal' },
+        { id: 'admin_ledger', label: 'Global Ledger', icon: 'receipt' },
+        { id: 'admin_data', label: 'Backup & Data', icon: 'database' }
+      ] : [
+        { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+        { id: 'savings', label: 'Savings Account', icon: 'wallet' },
+        { id: 'fd', label: 'Fixed Deposits', icon: 'landmark' },
+        { id: 'withdrawals', label: 'Withdrawals', icon: 'arrow-up-right', badge: state.withdrawals.filter(w => w.userId === user.id && w.status === 'Pending').length },
+        { id: 'transactions', label: 'Transactions', icon: 'receipt' }
+      ];
+
+      const viewTitleMap = {
+        dashboard: 'Client Wealth Dashboard',
+        savings: 'Savings Account',
+        fd: 'Fixed Deposits & Calculator',
+        withdrawals: 'Withdrawal Requests',
+        transactions: 'Transaction Ledger',
+        admin_overview: 'Executive Admin Overview',
+        admin_approvals: 'Deposit & Withdrawal Approvals',
+        admin_clients: 'Client Accounts Directory',
+        admin_fds: 'Client Fixed Deposits & Date Editor',
+        admin_rates: 'Interest Rates & Monthly Payouts',
+        admin_ledger: 'Global Audit Ledger',
+        admin_data: 'Backup, Restore & Clear Data'
+      };
+
+      return `
+        <div class="min-h-screen flex">
+          <!-- Mobile Backdrop -->
+          ${state.sidebarOpen ? `<div onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-30 lg:hidden"></div>` : ''}
+
+          <!-- Sidebar -->
+          <aside class="fixed lg:sticky top-0 left-0 h-screen w-64 glass-strong border-r border-slate-800/80 z-40 flex flex-col transition-transform duration-200 ${state.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}">
+            <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                  <i data-lucide="vault" class="w-5 h-5 text-slate-950"></i>
+                </div>
+                <div>
+                  <span class="text-lg font-extrabold text-white tracking-tight">Aura<span class="text-emerald-400">Vault</span></span>
+                  <p class="text-[10px] uppercase tracking-widest ${isAdmin ? 'text-emerald-400' : 'text-indigo-400'} font-semibold">${isAdmin ? 'Admin Console' : 'Client Portal'}</p>
+                </div>
+              </div>
+              <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+              ${navItems.map(item => `
+                <button onclick="navigate('${item.id}')"
+                  class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium transition ${state.activeView === item.id ? 'nav-active' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'}">
+                  <span class="flex items-center gap-3">
+                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                    <span>${item.label}</span>
+                  </span>
+                  ${item.badge > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 ${isAdmin ? 'badge-pulse' : ''}">${item.badge}</span>` : ''}
+                </button>
+              `).join('')}
+            </nav>
+
+            <!-- User & Quick Switch Footer -->
+            <div class="p-3 border-t border-slate-800/80 space-y-2">
+              <button onclick="switchDemoRole()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-indigo-500/20 border border-slate-700 hover:border-indigo-500/40 text-xs font-medium text-slate-200 transition">
+                <i data-lucide="repeat" class="w-3.5 h-3.5 text-indigo-400"></i>
+                Switch to ${isAdmin ? 'Client Portal' : 'Admin Portal'}
+              </button>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="w-9 h-9 rounded-full ${isAdmin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-indigo-500/20 text-indigo-300'} flex items-center justify-center text-xs font-bold shrink-0">
+                  ${escapeHtml(user.initials)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-semibold text-white truncate">${escapeHtml(user.name)}</p>
+                  <p class="text-[10px] text-slate-400 truncate">${escapeHtml(user.accountNo)}</p>
+                </div>
+                <button onclick="logout()" title="Logout" class="text-slate-400 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-500/10 transition">
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main Area -->
+          <div class="flex-1 flex flex-col min-w-0">
+            <!-- Topbar -->
+            <header class="sticky top-0 z-20 glass border-b border-slate-800/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800">
+                  <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="min-w-0">
+                  <h1 class="text-base sm:text-lg font-bold text-white truncate">${viewTitleMap[state.activeView] || 'AuraVault'}</h1>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${isAdmin ? `
+                  <button onclick="runMonthlyInterestPayout()" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Credit Monthly Interest</span>
+                    <span class="sm:hidden">Run Interest</span>
+                  </button>
+                ` : `
+                  <button onclick="openAddMoneyModal()" class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>Add Money</span>
+                  </button>
+                  <button onclick="openWithdrawModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-500/40 text-xs font-semibold transition">
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    <span>Withdraw</span>
+                  </button>
+                `}
+              </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto fade-in">
+              ${contentHtml}
+            </main>
+          </div>
+
+          <!-- Android Bottom Navigation Bar (Mobile / Phone) -->
+          <nav class="bottom-nav-bar lg:hidden fixed bottom-0 left-0 right-0 z-30 glass-strong border-t border-slate-800/90 px-2 pt-2 flex items-center justify-around">
+            ${(isAdmin ? [
+              { id: 'admin_overview', label: 'Home', icon: 'layout-dashboard' },
+              { id: 'admin_approvals', label: 'Queue', icon: 'shield-check', badge: pendingCount },
+              { id: 'admin_clients', label: 'Clients', icon: 'users' },
+              { id: 'admin_fds', label: 'FDs', icon: 'landmark' },
+              { id: '__menu__', label: 'More', icon: 'menu' }
+            ] : [
+              { id: 'dashboard', label: 'Home', icon: 'layout-dashboard' },
+              { id: 'savings', label: 'Savings', icon: 'wallet' },
+              { id: 'fd', label: 'FD', icon: 'landmark' },
+              { id: 'withdrawals', label: 'Withdraw', icon: 'arrow-up-right', badge: state.withdrawals.filter(w => w.userId === user.id && w.status === 'Pending').length },
+              { id: 'transactions', label: 'Ledger', icon: 'receipt' }
+            ]).map(tab => {
+              const active = state.activeView === tab.id;
+              const onClick = tab.id === '__menu__' ? 'hapticTap(); toggleSidebar();' : `hapticTap(); navigate('${tab.id}');`;
+              return `
+                <button onclick="${onClick}" class="relative flex flex-col items-center justify-center min-w-[56px] py-1.5 px-2 rounded-xl transition ${active ? 'text-emerald-400 bg-emerald-500/10' : 'text-slate-400 hover:text-white'}">
+                  <i data-lucide="${tab.icon}" class="w-5 h-5"></i>
+                  <span class="text-[10px] font-semibold mt-1 leading-none">${tab.label}</span>
+                  ${tab.badge > 0 ? `<span class="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-extrabold flex items-center justify-center">${tab.badge}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </nav>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SHARED BADGE / ROW HELPERS
+    // =========================================================================
+    function statusBadge(status) {
+      const map = {
+        Active: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        Completed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        Approved: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        Matured: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        Pending: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        Rejected: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        Broken: 'bg-slate-700/60 text-slate-300 border-slate-600'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${map[status] || map.Broken}">${escapeHtml(status)}</span>`;
+    }
+
+    function txIcon(type) {
+      const map = {
+        deposit: ['arrow-down-left', 'bg-emerald-500/15 text-emerald-400'],
+        deposit_request: ['clock', 'bg-emerald-500/15 text-emerald-300'],
+        deposit_rejected: ['x-circle', 'bg-rose-500/15 text-rose-400'],
+        interest_credit: ['sparkles', 'bg-cyan-500/15 text-cyan-400'],
+        fd_create: ['landmark', 'bg-indigo-500/15 text-indigo-400'],
+        fd_mature: ['trophy', 'bg-emerald-500/15 text-emerald-400'],
+        withdrawal_request: ['clock', 'bg-amber-500/15 text-amber-400'],
+        withdrawal_approved: ['arrow-up-right', 'bg-rose-500/15 text-rose-400'],
+        withdrawal_rejected: ['rotate-ccw', 'bg-slate-700 text-slate-300']
+      };
+      const [icon, cls] = map[type] || ['circle', 'bg-slate-800 text-slate-400'];
+      return `<div class="w-9 h-9 rounded-xl ${cls} flex items-center justify-center shrink-0"><i data-lucide="${icon}" class="w-4 h-4"></i></div>`;
+    }
+
+    // =========================================================================
+    // CLIENT VIEWS
+    // =========================================================================
+    function renderClientDashboard(user) {
+      const userFDs = state.fixedDeposits.filter(f => f.userId === user.id && f.status === 'Active');
+      const fdPrincipal = userFDs.reduce((s, f) => s + Number(f.principal), 0);
+      const savings = Number(user.savingsBalance) || 0;
+      const avail = getAvailableBalance(user);
+      const netWorth = savings + fdPrincipal;
+      const estMonthlySavingsInt = savings * (state.savingsInterestRate / 100 / 12);
+      const estMonthlyFDInt = userFDs.reduce((s, f) => s + (f.principal * f.rate / 100 / 12), 0);
+      const pendingWdrs = state.withdrawals.filter(w => w.userId === user.id && w.status === 'Pending');
+      const pendingDeps = (state.deposits || []).filter(d => d.userId === user.id && d.status === 'Pending');
+      const recentTx = state.transactions.filter(t => t.userId === user.id).slice(0, 6);
+
+      return `
+        <div class="space-y-6">
+          ${pendingDeps.length > 0 ? `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+              <div class="flex items-center gap-3">
+                <i data-lucide="clock" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                <p class="text-sm text-emerald-100">
+                  You have <strong>${pendingDeps.length} pending deposit${pendingDeps.length > 1 ? 's' : ''}</strong> totaling <strong class="tabular-nums">${fmtINR(pendingDeps.reduce((s,d)=>s+d.amount,0))}</strong> awaiting Admin approval.
+                </p>
+              </div>
+              <button onclick="navigate('savings')" class="text-xs font-semibold text-emerald-300 hover:text-emerald-200 whitespace-nowrap">View Savings →</button>
+            </div>
+          ` : ''}
+          ${pendingWdrs.length > 0 ? `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30">
+              <div class="flex items-center gap-3">
+                <i data-lucide="clock" class="w-5 h-5 text-amber-400 shrink-0"></i>
+                <p class="text-sm text-amber-100">
+                  You have <strong>${pendingWdrs.length} pending withdrawal${pendingWdrs.length > 1 ? 's' : ''}</strong> totaling <strong class="tabular-nums">${fmtINR(pendingWdrs.reduce((s,w)=>s+w.amount,0))}</strong> awaiting Admin approval.
+                </p>
+              </div>
+              <button onclick="navigate('withdrawals')" class="text-xs font-semibold text-amber-300 hover:text-amber-200 whitespace-nowrap">Track Status →</button>
+            </div>
+          ` : ''}
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="glass glass-hover rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Net Worth</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+              </div>
+              <p class="text-2xl font-extrabold text-white tabular-nums">${fmtINR(netWorth)}</p>
+              <p class="text-xs text-emerald-400 mt-1.5 flex items-center gap-1"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Combined Savings & FDs</p>
+            </div>
+
+            <div class="glass glass-hover rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Savings Balance</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+              </div>
+              <p class="text-2xl font-extrabold text-white tabular-nums">${fmtINR(savings)}</p>
+              <p class="text-xs text-slate-400 mt-1.5">Available: <span class="text-emerald-300 font-semibold tabular-nums">${fmtINR(avail)}</span></p>
+            </div>
+
+            <div class="glass glass-hover rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Active Fixed Deposits</span>
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></div>
+              </div>
+              <p class="text-2xl font-extrabold text-white tabular-nums">${fmtINR(fdPrincipal)}</p>
+              <p class="text-xs text-slate-400 mt-1.5">${userFDs.length} active deposit${userFDs.length !== 1 ? 's' : ''}</p>
+            </div>
+
+            <div class="glass glass-hover rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Est. Monthly Interest</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+              </div>
+              <p class="text-2xl font-extrabold text-emerald-400 tabular-nums">+${fmtINR(estMonthlySavingsInt + estMonthlyFDInt)}</p>
+              <p class="text-xs text-slate-400 mt-1.5">Savings: +${fmtINR(estMonthlySavingsInt)}/mo</p>
+            </div>
+          </div>
+
+          <!-- Quick Action Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="openAddMoneyModal()" class="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl glass hover:border-emerald-500/40 hover:bg-emerald-500/10 text-emerald-300 font-semibold text-sm transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Money to Savings
+            </button>
+            <button onclick="navigate('fd')" class="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl glass hover:border-indigo-500/40 hover:bg-indigo-500/10 text-indigo-300 font-semibold text-sm transition">
+              <i data-lucide="landmark" class="w-4 h-4"></i> Invest in Fixed Deposit
+            </button>
+            <button onclick="openWithdrawModal()" class="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl glass hover:border-amber-500/40 hover:bg-amber-500/10 text-amber-300 font-semibold text-sm transition">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Request Withdrawal
+            </button>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 glass rounded-2xl p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-white">Projected Wealth Growth</h2>
+                  <p class="text-xs text-slate-400">Monthly compounded Savings + Fixed Deposits trajectory</p>
+                </div>
+                <div class="flex p-1 rounded-lg bg-slate-900 border border-slate-800">
+                  ${[6, 12, 24].map(m => `
+                    <button onclick="state.projectionMonths=${m}; render();" class="px-3 py-1 rounded-md text-xs font-semibold transition ${state.projectionMonths === m ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}">${m}M</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="relative h-72">
+                <canvas id="chart-client-growth"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 glass rounded-2xl p-5 sm:p-6 flex flex-col">
+              <h2 class="text-base font-bold text-white mb-1">Portfolio Allocation</h2>
+              <p class="text-xs text-slate-400 mb-4">Distribution across asset buckets</p>
+              <div class="relative h-56 flex-1">
+                <canvas id="chart-client-alloc"></canvas>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span class="text-slate-300">Savings</span></div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span><span class="text-slate-300">Fixed Deposits</span></div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="text-slate-300">Pending Hold</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="glass rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-white">Recent Activity</h2>
+              <button onclick="navigate('transactions')" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">View Full Ledger →</button>
+            </div>
+            ${recentTx.length === 0 ? `<p class="text-sm text-slate-400 py-8 text-center">No transactions yet. Click <strong>Add Money</strong> to get started!</p>` : `
+              <div class="divide-y divide-slate-800/70">
+                ${recentTx.map(t => `
+                  <div class="py-3 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                      ${txIcon(t.type)}
+                      <div class="min-w-0">
+                        <p class="text-sm font-medium text-white truncate">${escapeHtml(t.title)}</p>
+                        <p class="text-xs text-slate-400">${fmtDate(t.timestamp)}</p>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <p class="text-sm font-bold tabular-nums ${t.amount > 0 ? 'text-emerald-400' : t.amount < 0 ? 'text-rose-400' : 'text-slate-400'}">
+                        ${t.amount > 0 ? '+' : ''}${fmtINR(t.amount)}
+                      </p>
+                      ${statusBadge(t.status)}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSavingsView(user) {
+      const savings = Number(user.savingsBalance) || 0;
+      const avail = getAvailableBalance(user);
+      const nextInterest = savings * (state.savingsInterestRate / 100 / 12);
+      const savingsTx = state.transactions
+        .filter(t => t.userId === user.id)
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+      return `
+        <div class="space-y-6">
+          <!-- Hero Savings Card -->
+          <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-indigo-900/70 via-slate-900 to-emerald-950/70 border border-indigo-500/30 shadow-2xl relative overflow-hidden">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div>
+                <p class="text-xs uppercase tracking-widest text-emerald-300 font-semibold mb-2">AuraVault Savings Account • ${escapeHtml(user.accountNo)}</p>
+                <p class="text-4xl sm:text-5xl font-extrabold text-white tabular-nums tracking-tight">${fmtINR(savings)}</p>
+                <div class="flex flex-wrap gap-4 mt-4 text-xs">
+                  <span class="px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-slate-200">Available: <strong class="text-emerald-400 tabular-nums">${fmtINR(avail)}</strong></span>
+                  <span class="px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-slate-200">On Hold: <strong class="text-amber-400 tabular-nums">${fmtINR(user.heldBalance)}</strong></span>
+                  <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">Rate: <strong>${state.savingsInterestRate.toFixed(2)}% p.a.</strong> (Monthly Payout)</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-emerald-500/25 min-w-[220px]">
+                <p class="text-xs text-slate-400 mb-1">Next Monthly Interest Est.</p>
+                <p class="text-2xl font-bold text-emerald-400 tabular-nums">+${fmtINR(nextInterest)}</p>
+                <p class="text-[11px] text-slate-400 mt-1">Next Cycle: ${escapeHtml(getNextCycleLabel())}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Inline Add Money Form -->
+            <div class="lg:col-span-5 glass rounded-2xl p-6">
+              <h2 class="text-base font-bold text-white mb-1 flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> Add Money Request</h2>
+              <p class="text-xs text-slate-400 mb-4">Submit deposit for Admin approval to credit your Savings balance.</p>
+              <form onsubmit="submitAddMoney(event, 'inline-deposit')" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1.5">Amount (₹)</label>
+                  <input id="inline-deposit-amt" type="number" min="100" step="any" required placeholder="10000"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white font-semibold tabular-nums focus:outline-none focus:border-emerald-500" />
+                  <div class="grid grid-cols-4 gap-2 mt-2">
+                    ${[2000, 5000, 10000, 25000].map(a => `
+                      <button type="button" onclick="document.getElementById('inline-deposit-amt').value=${a}"
+                        class="py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-xs font-medium text-slate-300 hover:text-emerald-300 transition">+₹${a/1000}k</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1.5">Payment Method</label>
+                  <select id="inline-deposit-method" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500">
+                    <option value="UPI (PhonePe / GPay)">UPI (PhonePe / GPay)</option>
+                    <option value="Net Banking">Net Banking</option>
+                    <option value="IMPS / NEFT">IMPS / NEFT</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1.5">UTR / Ref (Optional)</label>
+                  <input id="inline-deposit-ref" type="text" placeholder="e.g. UTR1234567890"
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Submit Deposit for Approval</button>
+              </form>
+            </div>
+
+            <!-- Monthly Interest Earnings Bar Chart -->
+            <div class="lg:col-span-7 glass rounded-2xl p-6">
+              <h2 class="text-base font-bold text-white mb-1">Monthly Interest History</h2>
+              <p class="text-xs text-slate-400 mb-4">Interest credited monthly to your Savings Account</p>
+              <div class="relative h-64">
+                <canvas id="chart-savings-interest"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Savings Ledger -->
+          <div class="glass rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-white">Savings Passbook</h2>
+                <p class="text-xs text-slate-400">All deposits, withdrawals, FD transfers, maturities & monthly interest credits</p>
+              </div>
+              <button onclick="exportCSV(false)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 text-emerald-300 text-xs font-semibold transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-3 pr-4">Date</th>
+                    <th class="py-3 pr-4">Description</th>
+                    <th class="py-3 pr-4">Status</th>
+                    <th class="py-3 pr-3 text-right">Debit (-)</th>
+                    <th class="py-3 pr-3 text-right">Credit (+)</th>
+                    <th class="py-3 pl-2 text-right">Balance</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                  ${savingsTx.length === 0 ? `
+                    <tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">No passbook entries yet. Add money to get started!</td></tr>
+                  ` : savingsTx.map(t => {
+                    const isPendingOrRejected = t.status === 'Pending' || t.status === 'Rejected';
+                    const isDebit = t.amount < 0;
+                    const isCredit = t.amount > 0;
+                    return `
+                      <tr class="hover:bg-slate-800/30">
+                        <td class="py-3 pr-4 text-slate-400 whitespace-nowrap text-xs">${fmtDate(t.timestamp)}</td>
+                        <td class="py-3 pr-4 text-white font-medium">${escapeHtml(t.title)}</td>
+                        <td class="py-3 pr-4">${statusBadge(t.status)}</td>
+                        <td class="py-3 pr-3 text-right font-semibold tabular-nums whitespace-nowrap ${isDebit ? (isPendingOrRejected ? 'text-amber-300/75' : 'text-rose-400') : 'text-slate-600'}">${isDebit ? fmtINR(Math.abs(t.amount)) : '—'}</td>
+                        <td class="py-3 pr-3 text-right font-semibold tabular-nums whitespace-nowrap ${isCredit ? (isPendingOrRejected ? 'text-amber-300/75' : 'text-emerald-400') : 'text-slate-600'}">${isCredit ? fmtINR(t.amount) : '—'}</td>
+                        <td class="py-3 pl-2 text-right text-slate-200 font-medium tabular-nums whitespace-nowrap">${isPendingOrRejected ? '<span class="text-[11px] text-slate-500">Not posted</span>' : fmtINR(t.balanceAfter)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFDView(user) {
+      const selectedPlan = state.fdPlans.find(p => p.id === state.calcPlanId) || state.fdPlans[1];
+      const amt = Number(state.calcAmount) || 50000;
+      const payoutType = state.calcPayoutType || 'maturity';
+      const isMonthly = payoutType === 'monthly';
+      const monthlyInterest = +(amt * (selectedPlan.rate / 100 / 12)).toFixed(2);
+      const matAmt = isMonthly
+        ? amt
+        : calcFDMaturity(amt, selectedPlan.rate, selectedPlan.tenureMonths);
+      const interestEarned = isMonthly
+        ? (monthlyInterest * selectedPlan.tenureMonths)
+        : (matAmt - amt);
+      const userFDs = state.fixedDeposits.filter(f => f.userId === user.id);
+      const avail = getAvailableBalance(user);
+
+      return `
+        <div class="space-y-6">
+          <!-- Plan Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${state.fdPlans.map(p => {
+              const selected = p.id === selectedPlan.id;
+              return `
+                <button onclick="state.calcPlanId='${p.id}'; state.calcAmount=Math.max(state.calcAmount, ${p.minAmount}); render();"
+                  class="text-left p-5 rounded-2xl glass transition border ${selected ? 'border-indigo-500 ring-2 ring-indigo-500/30 bg-indigo-500/10' : 'border-slate-800 hover:border-slate-600'}">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">${p.tenureMonths} Months</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">${escapeHtml(p.tag)}</span>
+                  </div>
+                  <p class="text-lg font-bold text-white">${escapeHtml(p.name)}</p>
+                  <p class="text-3xl font-extrabold text-emerald-400 tabular-nums my-2">${p.rate.toFixed(2)}%</p>
+                  <p class="text-xs text-slate-400">Min investment: ${fmtINR(p.minAmount)}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Interactive FD Calculator & Invest Panel -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 glass rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-lg font-bold text-white">Open New Fixed Deposit</h2>
+                  <p class="text-xs text-slate-400">Selected: <strong class="text-indigo-300">${escapeHtml(selectedPlan.name)}</strong> • ${selectedPlan.tenureMonths}m @ ${selectedPlan.rate.toFixed(2)}% p.a.</p>
+                </div>
+                <span class="text-xs px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">Savings Avail: <strong class="text-emerald-400 tabular-nums">${fmtINR(avail)}</strong></span>
+              </div>
+
+              <div class="space-y-5">
+                <!-- Payout Option Toggle -->
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-2">Interest Payout Option</label>
+                  <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
+                    <button type="button" onclick="state.calcPayoutType='maturity'; render();"
+                      class="py-2 px-3 rounded-lg text-xs font-bold transition ${!isMonthly ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                      At Maturity (Cumulative)
+                    </button>
+                    <button type="button" onclick="state.calcPayoutType='monthly'; render();"
+                      class="py-2 px-3 rounded-lg text-xs font-bold transition ${isMonthly ? 'bg-emerald-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}">
+                      Monthly Payout to Savings
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between items-center mb-2">
+                    <label class="text-xs font-medium text-slate-400">Investment Amount (₹)</label>
+                    <input id="fd-calc-input" type="number" min="${selectedPlan.minAmount}" max="2000000" value="${amt}"
+                      oninput="updateFDCalcAmount(this.value)"
+                      class="w-36 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-right font-bold text-sm tabular-nums focus:outline-none focus:border-indigo-500" />
+                  </div>
+                  <input id="fd-calc-slider" type="range" min="${selectedPlan.minAmount}" max="500000" step="5000" value="${Math.min(500000, amt)}"
+                    oninput="updateFDCalcAmount(this.value)" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-500 mt-1 tabular-nums">
+                    <span>${fmtINRShort(selectedPlan.minAmount)}</span>
+                    <span>₹2.5 L</span>
+                    <span>₹5.0 L</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <p class="text-[11px] text-slate-400">Principal</p>
+                    <p id="fd-out-principal" class="text-base font-bold text-white tabular-nums mt-0.5">${fmtINR(amt)}</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <p class="text-[11px] text-slate-400">${isMonthly ? 'Monthly Interest' : 'Total Interest'}</p>
+                    <p id="fd-out-interest" class="text-base font-bold text-emerald-400 tabular-nums mt-0.5">+${fmtINR(isMonthly ? monthlyInterest : interestEarned)}${isMonthly ? '/mo' : ''}</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl ${isMonthly ? 'bg-emerald-500/15 border-emerald-500/30' : 'bg-indigo-500/15 border-indigo-500/30'} border">
+                    <p class="text-[11px] ${isMonthly ? 'text-emerald-300' : 'text-indigo-300'}">${isMonthly ? 'Maturity Value (Principal)' : 'Maturity Value'}</p>
+                    <p id="fd-out-maturity" class="text-base font-extrabold text-white tabular-nums mt-0.5">${fmtINR(matAmt)}</p>
+                  </div>
+                </div>
+
+                <button onclick="investInFD('${selectedPlan.id}', document.getElementById('fd-calc-input').value)"
+                  class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2 transition">
+                  <i data-lucide="lock" class="w-4 h-4"></i> Invest in Fixed Deposit Now
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 glass rounded-2xl p-6 flex flex-col">
+              <h2 class="text-base font-bold text-white mb-1">Maturity Breakdown</h2>
+              <p class="text-xs text-slate-400 mb-4">Quarterly compounded return visualization</p>
+              <div class="relative h-56 flex-1">
+                <canvas id="chart-fd-breakdown"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active FDs List -->
+          <div class="glass rounded-2xl p-6">
+            <h2 class="text-base font-bold text-white mb-4">My Fixed Deposits (${userFDs.length})</h2>
+            ${userFDs.length === 0 ? `<p class="text-sm text-slate-400 py-8 text-center">No Fixed Deposits yet. Choose a plan above to invest!</p>` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${userFDs.map(fd => {
+                  const elapsed = Math.max(0, Math.min(100, Math.round(((Date.now() - new Date(fd.startDate).getTime()) / (new Date(fd.maturityDate).getTime() - new Date(fd.startDate).getTime())) * 100)));
+                  return `
+                    <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-white">${escapeHtml(fd.planName)}</h3>
+                            ${statusBadge(fd.status)}
+                          </div>
+                          <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(fd.id)} • ${fd.tenureMonths} months @ <strong class="text-emerald-400">${fd.rate.toFixed(2)}% p.a.</strong> • <span class="${fd.payoutType === 'monthly' ? 'text-emerald-300 font-semibold' : 'text-indigo-300'}">${fd.payoutType === 'monthly' ? 'Monthly Auto-Credit (+' + fmtINR(fd.principal * fd.rate / 100 / 12) + '/mo • Credited ' + (fd.monthsCredited || 0) + '/' + fd.tenureMonths + 'm • Next: ' + getNextFDPayoutDateLabel(fd) + ')' : 'At Maturity'}</span></p>
+                        </div>
+                        ${fd.status === 'Active' ? `
+                          <button onclick="confirmRedeemFD('${fd.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-xs font-semibold text-indigo-300 transition">
+                            Redeem
+                          </button>
+                        ` : ''}
+                      </div>
+                      <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div><span class="text-slate-400">Principal</span><p class="text-white font-bold tabular-nums">${fmtINR(fd.principal)}</p></div>
+                        <div><span class="text-slate-400">Maturity Value</span><p class="text-emerald-400 font-bold tabular-nums">${fmtINR(fd.maturityAmount)}</p></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                          <span>Opened: ${fmtDate(fd.startDate)}</span>
+                          <span>Matures: ${fmtDate(fd.maturityDate)} (${elapsed}%)</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                          <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400" style="width:${elapsed}%"></div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateFDCalcAmount(val) {
+      const amt = Math.max(0, parseFloat(val) || 0);
+      state.calcAmount = amt;
+      const inputEl = document.getElementById('fd-calc-input');
+      const sliderEl = document.getElementById('fd-calc-slider');
+      if (inputEl && document.activeElement !== inputEl) inputEl.value = amt;
+      if (sliderEl && document.activeElement !== sliderEl) sliderEl.value = Math.min(500000, amt);
+
+      const plan = state.fdPlans.find(p => p.id === state.calcPlanId) || state.fdPlans[1];
+      const isMonthly = state.calcPayoutType === 'monthly';
+      const monthlyInt = +(amt * (plan.rate / 100 / 12)).toFixed(2);
+      const mat = isMonthly ? amt : calcFDMaturity(amt, plan.rate, plan.tenureMonths);
+      const interest = isMonthly ? (monthlyInt * plan.tenureMonths) : (mat - amt);
+      const pEl = document.getElementById('fd-out-principal');
+      const iEl = document.getElementById('fd-out-interest');
+      const mEl = document.getElementById('fd-out-maturity');
+      if (pEl) pEl.textContent = fmtINR(amt);
+      if (iEl) iEl.textContent = '+' + fmtINR(isMonthly ? monthlyInt : interest) + (isMonthly ? '/mo' : '');
+      if (mEl) mEl.textContent = fmtINR(mat);
+
+      if (activeCharts.fdBreakdown) {
+        activeCharts.fdBreakdown.data.datasets[0].data = [amt, Math.max(0, interest)];
+        activeCharts.fdBreakdown.update('none');
+      }
+    }
+
+    function renderWithdrawalsView(user) {
+      const avail = getAvailableBalance(user);
+      const wdrs = state.withdrawals.filter(w => w.userId === user.id);
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 glass rounded-2xl p-6 h-fit">
+            <h2 class="text-base font-bold text-white mb-1">Request Withdrawal</h2>
+            <p class="text-xs text-slate-400 mb-4">Available: <strong class="text-emerald-400 tabular-nums">${fmtINR(avail)}</strong></p>
+            <form onsubmit="submitWithdrawal(event, 'page-wdr')" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Amount (₹)</label>
+                <input id="page-wdr-amt" type="number" min="100" max="${avail}" step="any" required placeholder="e.g. 10000"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-semibold tabular-nums focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Transfer Method</label>
+                <select id="page-wdr-method" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                  <option value="UPI Transfer">UPI Transfer</option>
+                  <option value="IMPS / Bank">IMPS / Bank</option>
+                  <option value="NEFT Transfer">NEFT Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">UPI ID / Bank Account</label>
+                <input id="page-wdr-dest" type="text" required placeholder="name@okaxis / HDFC ••6721"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Reason / Note</label>
+                <input id="page-wdr-note" type="text" placeholder="Optional note for Admin"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Submit for Admin Approval</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-8 glass rounded-2xl p-6">
+            <h2 class="text-base font-bold text-white mb-4">My Withdrawal History</h2>
+            ${wdrs.length === 0 ? `<p class="text-sm text-slate-400 py-10 text-center">No withdrawal requests submitted yet.</p>` : `
+              <div class="space-y-3">
+                ${wdrs.map(w => `
+                  <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="font-bold text-white tabular-nums">${fmtINR(w.amount)}</span>
+                        ${statusBadge(w.status)}
+                        <span class="text-[11px] text-slate-500">${escapeHtml(w.id)}</span>
+                      </div>
+                      <p class="text-xs text-slate-300">${escapeHtml(w.method)} → <span class="text-slate-400">${escapeHtml(w.bankDetails)}</span></p>
+                      <p class="text-[11px] text-slate-500 mt-0.5">Requested ${fmtDate(w.date)}${w.note ? ' • ' + escapeHtml(w.note) : ''}</p>
+                      ${w.adminNote ? `<p class="text-[11px] text-indigo-300 mt-1">Admin Note: ${escapeHtml(w.adminNote)}</p>` : ''}
+                    </div>
+                    <div class="text-right text-[11px] text-slate-400">
+                      ${w.processedAt ? `Processed<br>${fmtDate(w.processedAt)}` : '<span class="text-amber-400 font-medium">Awaiting Admin</span>'}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTransactionsView(user, isAdmin = false) {
+      let list = isAdmin ? [...state.transactions] : state.transactions.filter(t => t.userId === user.id);
+      if (state.txFilter !== 'all') {
+        list = list.filter(t => t.type.startsWith(state.txFilter));
+      }
+      if (state.txSearch.trim()) {
+        const q = state.txSearch.trim().toLowerCase();
+        list = list.filter(t => {
+          const u = getUserById(t.userId);
+          return t.title.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) || (u && u.name.toLowerCase().includes(q));
+        });
+      }
+
+      return `
+        <div class="glass rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              ${[
+                ['all', 'All'],
+                ['deposit', 'Deposits'],
+                ['interest_credit', 'Monthly Interest'],
+                ['fd', 'Fixed Deposits'],
+                ['withdrawal', 'Withdrawals']
+              ].map(([k, lbl]) => `
+                <button onclick="state.txFilter='${k}'; render();"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${state.txFilter === k ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'}">
+                  ${lbl}
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" placeholder="Search ledger..." value="${escapeHtml(state.txSearch)}"
+                oninput="state.txSearch=this.value; render();"
+                class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500 w-44 sm:w-56" />
+              <button onclick="exportCSV(${isAdmin})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 text-emerald-300 text-xs font-semibold transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 pr-4">TX ID</th>
+                  ${isAdmin ? '<th class="py-3 pr-4">Client</th>' : ''}
+                  <th class="py-3 pr-4">Description</th>
+                  <th class="py-3 pr-4">Date</th>
+                  <th class="py-3 pr-4">Status</th>
+                  <th class="py-3 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60">
+                ${list.length === 0 ? `<tr><td colspan="${isAdmin ? 6 : 5}" class="py-10 text-center text-slate-400">No matching transactions found.</td></tr>` : list.map(t => {
+                  const u = getUserById(t.userId);
+                  return `
+                    <tr class="hover:bg-slate-800/30">
+                      <td class="py-3 pr-4 text-xs font-mono text-slate-400">${escapeHtml(t.id)}</td>
+                      ${isAdmin ? `<td class="py-3 pr-4 text-xs text-slate-200 font-medium whitespace-nowrap">${escapeHtml(u ? u.name : t.userId)}</td>` : ''}
+                      <td class="py-3 pr-4 text-white font-medium">${escapeHtml(t.title)}</td>
+                      <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${fmtDate(t.timestamp)}</td>
+                      <td class="py-3 pr-4">${statusBadge(t.status)}</td>
+                      <td class="py-3 text-right font-bold tabular-nums whitespace-nowrap ${t.amount > 0 ? 'text-emerald-400' : t.amount < 0 ? 'text-rose-400' : 'text-slate-400'}">${t.amount > 0 ? '+' : ''}${fmtINR(t.amount)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ADMIN VIEWS
+    // =========================================================================
+    function renderAdminOverview() {
+      const clients = getClients();
+      const totalSavings = clients.reduce((s, c) => s + Number(c.savingsBalance), 0);
+      const activeFDs = state.fixedDeposits.filter(f => f.status === 'Active');
+      const totalFD = activeFDs.reduce((s, f) => s + Number(f.principal), 0);
+      const totalAUM = totalSavings + totalFD;
+      const pendingWdrs = state.withdrawals.filter(w => w.status === 'Pending');
+      const pendingVal = pendingWdrs.reduce((s, w) => s + Number(w.amount), 0);
+      const nextIntTotal = totalSavings * (state.savingsInterestRate / 100 / 12);
+
+      return `
+        <div class="space-y-6">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="glass glass-hover rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Platform AUM</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
+              </div>
+              <p class="text-2xl font-extrabold text-white tabular-nums">${fmtINR(totalAUM)}</p>
+              <p class="text-xs text-slate-400 mt-1.5">${clients.length} active client accounts</p>
+            </div>
+
+            <div class="glass glass-hover rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Savings Pool</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+              </div>
+              <p class="text-2xl font-extrabold text-white tabular-nums">${fmtINR(totalSavings)}</p>
+              <p class="text-xs text-emerald-400 mt-1.5">Est. payout: +${fmtINR(nextIntTotal)}/mo</p>
+            </div>
+
+            <div class="glass glass-hover rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Active FD Pool</span>
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></div>
+              </div>
+              <p class="text-2xl font-extrabold text-white tabular-nums">${fmtINR(totalFD)}</p>
+              <p class="text-xs text-slate-400 mt-1.5">${activeFDs.length} active Fixed Deposits</p>
+            </div>
+
+            <div class="glass glass-hover rounded-2xl p-5 border ${pendingWdrs.length > 0 ? 'border-amber-500/40' : ''}">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Pending Approvals</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="shield-alert" class="w-4 h-4"></i></div>
+              </div>
+              <p class="text-2xl font-extrabold text-amber-400 tabular-nums">${getTotalPendingApprovalsCount()} <span class="text-sm font-semibold text-slate-300">(${getPendingDepositsCount()} Dep / ${pendingWdrs.length} Wdr)</span></p>
+              <button onclick="navigate('admin_approvals')" class="text-xs text-amber-300 hover:underline mt-1.5 font-medium">Review All (${fmtINRShort(pendingVal + (state.deposits||[]).filter(d=>d.status==='Pending').reduce((s,d)=>s+d.amount,0))}) →</button>
+            </div>
+          </div>
+
+          <!-- Monthly Interest Control Banner -->
+          <div class="rounded-2xl p-5 bg-gradient-to-r from-emerald-950/80 via-slate-900 to-indigo-950/80 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-white">Monthly Savings Interest Engine</h3>
+                <p class="text-xs text-slate-300 mt-0.5">Last run: <strong>${escapeHtml(state.lastInterestCycle)}</strong> • Next cycle: <strong class="text-emerald-300">${escapeHtml(getNextCycleLabel())}</strong> @ <strong>${state.savingsInterestRate.toFixed(2)}% p.a.</strong> (Est. total: ${fmtINR(nextIntTotal)})</p>
+              </div>
+            </div>
+            <button onclick="runMonthlyInterestPayout()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs whitespace-nowrap shadow-lg shadow-emerald-500/20 transition">
+              Run ${escapeHtml(getNextCycleLabel())} Payout
+            </button>
+          </div>
+
+          <!-- Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 glass rounded-2xl p-6">
+              <h2 class="text-base font-bold text-white mb-1">Platform Liquidity & Growth</h2>
+              <p class="text-xs text-slate-400 mb-4">Savings Pool vs. Fixed Deposits vs. Interest Paid</p>
+              <div class="relative h-72">
+                <canvas id="chart-admin-liquidity"></canvas>
+              </div>
+            </div>
+            <div class="lg:col-span-4 glass rounded-2xl p-6 flex flex-col">
+              <h2 class="text-base font-bold text-white mb-1">FD Tenure Mix</h2>
+              <p class="text-xs text-slate-400 mb-4">Principal locked by plan</p>
+              <div class="relative h-60 flex-1">
+                <canvas id="chart-admin-fdmix"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Pending Approval Queue -->
+          <div class="glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-white">Action Required: Pending Withdrawals</h2>
+              <button onclick="navigate('admin_approvals')" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">Open Full Queue →</button>
+            </div>
+            ${pendingWdrs.length === 0 ? `
+              <div class="py-8 text-center text-slate-400 text-sm flex flex-col items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-8 h-8 text-emerald-500/60"></i>
+                All withdrawal requests are cleared!
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${pendingWdrs.slice(0, 4).map(w => `
+                  <div class="p-4 rounded-xl bg-slate-900/85 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-white">${escapeHtml(w.userName)}</span>
+                        <span class="text-xs text-slate-400">${escapeHtml(w.accountNo)}</span>
+                        ${statusBadge('Pending')}
+                      </div>
+                      <p class="text-xs text-slate-300 mt-1">${escapeHtml(w.method)} → <span class="text-slate-400">${escapeHtml(w.bankDetails)}</span> • ${fmtDate(w.date)}</p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="text-lg font-extrabold text-amber-400 tabular-nums">${fmtINR(w.amount)}</span>
+                      <button onclick="openAdminDecisionModal('${w.id}', 'Approved')" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">Approve</button>
+                      <button onclick="openAdminDecisionModal('${w.id}', 'Rejected')" class="px-3.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 font-bold text-xs transition">Reject</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminApprovals() {
+      const tab = state.approvalTab || 'deposits';
+      const depPending = getPendingDepositsCount();
+      const wdrPending = getPendingWithdrawalsCount();
+      const deposits = state.deposits || [];
+      const df = state.depositFilter || 'Pending';
+      const depList = df === 'All' ? deposits : deposits.filter(d => d.status === df);
+      const wf = state.withdrawalFilter || 'Pending';
+      const wdrList = wf === 'All' ? state.withdrawals : state.withdrawals.filter(w => w.status === wf);
+
+      return `
+        <div class="space-y-5">
+          <!-- Primary Tabs: Deposits vs Withdrawals -->
+          <div class="flex p-1.5 rounded-2xl glass border border-slate-800 max-w-md">
+            <button onclick="state.approvalTab='deposits'; render();"
+              class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition ${tab === 'deposits' ? 'bg-emerald-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}">
+              <span>Add Money Deposits</span>
+              ${depPending > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] ${tab === 'deposits' ? 'bg-slate-950/20 text-slate-950' : 'bg-amber-500/20 text-amber-300'}">${depPending}</span>` : ''}
+            </button>
+            <button onclick="state.approvalTab='withdrawals'; render();"
+              class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition ${tab === 'withdrawals' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}">
+              <span>Withdrawals</span>
+              ${wdrPending > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] ${tab === 'withdrawals' ? 'bg-slate-950/20 text-slate-950' : 'bg-amber-500/20 text-amber-300'}">${wdrPending}</span>` : ''}
+            </button>
+          </div>
+
+          ${tab === 'deposits' ? `
+            <div class="flex flex-wrap gap-2">
+              ${['Pending', 'Approved', 'Rejected', 'All'].map(st => {
+                const cnt = st === 'All' ? deposits.length : deposits.filter(d => d.status === st).length;
+                return `
+                  <button onclick="state.depositFilter='${st}'; render();"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold border transition ${df === st ? 'bg-emerald-600 text-white border-emerald-500' : 'glass text-slate-400 hover:text-white'}">
+                    ${st} <span class="ml-1 opacity-75">(${cnt})</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="glass rounded-2xl p-5 sm:p-6">
+              ${depList.length === 0 ? `<p class="text-sm text-slate-400 py-12 text-center">No ${df.toLowerCase()} deposit requests.</p>` : `
+                <div class="space-y-3">
+                  ${depList.map(d => {
+                    const u = getUserById(d.userId);
+                    return `
+                      <div class="p-5 rounded-2xl bg-slate-900/85 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-base font-bold text-white">${escapeHtml(d.userName)}</span>
+                            <span class="text-xs font-mono text-slate-400">${escapeHtml(d.accountNo)}</span>
+                            ${statusBadge(d.status)}
+                            <span class="text-[11px] text-slate-500">${escapeHtml(d.id)}</span>
+                          </div>
+                          <p class="text-xs text-slate-300">Payment Mode: <strong>${escapeHtml(d.method)}</strong> • Ref: <span class="font-mono text-emerald-300">${escapeHtml(d.reference || '—')}</span></p>
+                          <p class="text-xs text-slate-400">Submitted: ${fmtDate(d.date)}${u ? ` • Current Savings: ${fmtINR(u.savingsBalance)}` : ''}</p>
+                          ${d.adminNote ? `<p class="text-xs text-indigo-300 pt-1">Admin Note: ${escapeHtml(d.adminNote)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                          <div class="text-right mr-2">
+                            <p class="text-[11px] text-slate-400">Deposit</p>
+                            <p class="text-xl font-extrabold text-emerald-400 tabular-nums">+${fmtINR(d.amount)}</p>
+                          </div>
+                          ${d.status === 'Pending' ? `
+                            <button onclick="openAdminDepositDecisionModal('${d.id}', 'Approved')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">Approve</button>
+                            <button onclick="openAdminDepositDecisionModal('${d.id}', 'Rejected')" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 font-bold text-xs transition">Reject</button>
+                          ` : `<span class="text-xs text-slate-500">${d.processedAt ? fmtDate(d.processedAt) : ''}</span>`}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          ` : `
+            <div class="flex flex-wrap gap-2">
+              ${['Pending', 'Approved', 'Rejected', 'All'].map(st => {
+                const cnt = st === 'All' ? state.withdrawals.length : state.withdrawals.filter(w => w.status === st).length;
+                return `
+                  <button onclick="state.withdrawalFilter='${st}'; render();"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold border transition ${wf === st ? 'bg-indigo-600 text-white border-indigo-500' : 'glass text-slate-400 hover:text-white'}">
+                    ${st} <span class="ml-1 opacity-75">(${cnt})</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="glass rounded-2xl p-5 sm:p-6">
+              ${wdrList.length === 0 ? `<p class="text-sm text-slate-400 py-12 text-center">No ${wf.toLowerCase()} withdrawal requests.</p>` : `
+                <div class="space-y-3">
+                  ${wdrList.map(w => {
+                    const u = getUserById(w.userId);
+                    return `
+                      <div class="p-5 rounded-2xl bg-slate-900/85 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-base font-bold text-white">${escapeHtml(w.userName)}</span>
+                            <span class="text-xs font-mono text-slate-400">${escapeHtml(w.accountNo)}</span>
+                            ${statusBadge(w.status)}
+                            <span class="text-[11px] text-slate-500">${escapeHtml(w.id)}</span>
+                          </div>
+                          <p class="text-xs text-slate-300">Destination: <strong>${escapeHtml(w.method)}</strong> (${escapeHtml(w.bankDetails)})</p>
+                          <p class="text-xs text-slate-400">Requested: ${fmtDate(w.date)} • Client Note: ${escapeHtml(w.note || '—')}</p>
+                          ${u ? `<p class="text-[11px] text-slate-500">Client Total Savings: ${fmtINR(u.savingsBalance)} • Current Hold: ${fmtINR(u.heldBalance)}</p>` : ''}
+                          ${w.adminNote ? `<p class="text-xs text-indigo-300 pt-1">Admin Note: ${escapeHtml(w.adminNote)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                          <div class="text-right mr-2">
+                            <p class="text-[11px] text-slate-400">Amount</p>
+                            <p class="text-xl font-extrabold text-white tabular-nums">${fmtINR(w.amount)}</p>
+                          </div>
+                          ${w.status === 'Pending' ? `
+                            <button onclick="openAdminDecisionModal('${w.id}', 'Approved')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">Approve</button>
+                            <button onclick="openAdminDecisionModal('${w.id}', 'Rejected')" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 font-bold text-xs transition">Reject</button>
+                          ` : `<span class="text-xs text-slate-500">${w.processedAt ? fmtDate(w.processedAt) : ''}</span>`}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderAdminClients() {
+      const q = state.clientSearch.trim().toLowerCase();
+      const clients = getClients().filter(c => !q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.accountNo.toLowerCase().includes(q));
+      return `
+        <div class="glass rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Registered Clients (${clients.length})</h2>
+              <p class="text-xs text-slate-400">Inspect client holdings or credit bonus funds manually</p>
+            </div>
+            <input type="text" placeholder="Search name, email, A/C..." value="${escapeHtml(state.clientSearch)}"
+              oninput="state.clientSearch=this.value; render();"
+              class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500 w-full sm:w-64" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 pr-4">Client</th>
+                  <th class="py-3 pr-4">Account No.</th>
+                  <th class="py-3 pr-4 text-right">Savings Balance</th>
+                  <th class="py-3 pr-4 text-right">Active FDs</th>
+                  <th class="py-3 pr-4 text-right">Pending Hold</th>
+                  <th class="py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60">
+                ${clients.map(c => {
+                  const fdTot = state.fixedDeposits.filter(f => f.userId === c.id && f.status === 'Active').reduce((s, f) => s + f.principal, 0);
+                  return `
+                    <tr class="hover:bg-slate-800/30">
+                      <td class="py-3.5 pr-4">
+                        <p class="font-semibold text-white">${escapeHtml(c.name)}</p>
+                        <p class="text-xs text-slate-400">${escapeHtml(c.email)}</p>
+                      </td>
+                      <td class="py-3.5 pr-4 font-mono text-xs text-slate-300">${escapeHtml(c.accountNo)}</td>
+                      <td class="py-3.5 pr-4 text-right font-bold text-emerald-400 tabular-nums">${fmtINR(c.savingsBalance)}</td>
+                      <td class="py-3.5 pr-4 text-right font-semibold text-indigo-300 tabular-nums">${fmtINR(fdTot)}</td>
+                      <td class="py-3.5 pr-4 text-right font-semibold text-amber-400 tabular-nums">${fmtINR(c.heldBalance)}</td>
+                      <td class="py-3.5 text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                          <button onclick="state.adminFDClientFilter='${c.id}'; navigate('admin_fds');" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 text-xs font-semibold transition">
+                            FDs
+                          </button>
+                          <button onclick="openAdminCreditModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-semibold transition">
+                            + Credit
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminFDs() {
+      const clients = getClients();
+      const filterId = state.adminFDClientFilter || 'all';
+      const list = filterId === 'all' ? state.fixedDeposits : state.fixedDeposits.filter(f => f.userId === filterId);
+
+      return `
+        <div class="glass rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-white">All Client Fixed Deposits (${list.length})</h2>
+              <p class="text-xs text-slate-400">View client FDs and edit Investment Date or Maturity Date anytime.</p>
+            </div>
+            <select onchange="state.adminFDClientFilter=this.value; render();"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-medium focus:outline-none focus:border-indigo-500">
+              <option value="all" ${filterId === 'all' ? 'selected' : ''}>All Clients</option>
+              ${clients.map(c => `<option value="${c.id}" ${filterId === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${escapeHtml(c.accountNo)})</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 pr-4">Client / FD</th>
+                  <th class="py-3 pr-4">Plan & Rate</th>
+                  <th class="py-3 pr-4 text-right">Principal</th>
+                  <th class="py-3 pr-4">Investment Date</th>
+                  <th class="py-3 pr-4">Maturity Date</th>
+                  <th class="py-3 pr-4 text-right">Maturity Value</th>
+                  <th class="py-3 pr-4">Status</th>
+                  <th class="py-3 text-right">Edit</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60">
+                ${list.length === 0 ? `<tr><td colspan="8" class="py-10 text-center text-slate-400">No Fixed Deposits found.</td></tr>` : list.map(fd => {
+                  const owner = getUserById(fd.userId);
+                  return `
+                    <tr class="hover:bg-slate-800/30">
+                      <td class="py-3.5 pr-4">
+                        <p class="font-semibold text-white">${escapeHtml(owner ? owner.name : fd.userId)}</p>
+                        <p class="text-[11px] font-mono text-slate-400">${escapeHtml(fd.id)}</p>
+                      </td>
+                      <td class="py-3.5 pr-4">
+                        <p class="text-slate-200 font-medium">${escapeHtml(fd.planName)}</p>
+                        <p class="text-[11px] text-emerald-400">${fd.tenureMonths}m @ ${fd.rate.toFixed(2)}% p.a. • <span class="${fd.payoutType === 'monthly' ? 'text-cyan-300 font-medium' : 'text-slate-400'}">${fd.payoutType === 'monthly' ? 'Monthly (' + (fd.monthsCredited || 0) + '/' + fd.tenureMonths + 'm paid)' : 'Maturity'}</span></p>
+                      </td>
+                      <td class="py-3.5 pr-4 text-right font-bold text-white tabular-nums">${fmtINR(fd.principal)}</td>
+                      <td class="py-3.5 pr-4 text-slate-200 whitespace-nowrap">${fmtDate(fd.startDate)}</td>
+                      <td class="py-3.5 pr-4 text-indigo-300 font-medium whitespace-nowrap">${fmtDate(fd.maturityDate)}</td>
+                      <td class="py-3.5 pr-4 text-right font-bold text-emerald-400 tabular-nums">${fmtINR(fd.maturityAmount)}</td>
+                      <td class="py-3.5 pr-4">${statusBadge(fd.status)}</td>
+                      <td class="py-3.5 text-right whitespace-nowrap">
+                        <button onclick="openAdminEditFDModal('${fd.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-semibold transition">
+                          <i data-lucide="calendar-cog" class="w-3.5 h-3.5"></i> Edit Dates
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminRates() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 glass rounded-2xl p-6">
+            <h2 class="text-base font-bold text-white mb-1">Configure Interest Rates</h2>
+            <p class="text-xs text-slate-400 mb-5">Changes apply immediately to future FD investments & monthly savings payouts.</p>
+            <form onsubmit="saveRates(event)" class="space-y-4">
+              <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                <label class="block text-xs font-semibold text-emerald-300 mb-1.5">Savings Account Annual Rate (% p.a. — credited monthly)</label>
+                <input id="rate-savings" type="number" step="0.05" min="0" max="25" value="${state.savingsInterestRate}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold text-lg tabular-nums focus:outline-none focus:border-emerald-500" />
+              </div>
+
+              <div class="space-y-3">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Fixed Deposit Plans (% p.a.)</p>
+                ${state.fdPlans.map(p => `
+                  <div class="flex items-center justify-between gap-4 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <div>
+                      <p class="text-sm font-semibold text-white">${escapeHtml(p.name)}</p>
+                      <p class="text-xs text-slate-400">${p.tenureMonths} months • Min ${fmtINRShort(p.minAmount)}</p>
+                    </div>
+                    <input id="rate-${p.id}" type="number" step="0.05" min="0" max="25" value="${p.rate}"
+                      class="w-24 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-emerald-400 font-bold text-right tabular-nums focus:outline-none focus:border-indigo-500" />
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="pt-2">
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">Save Rates</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-6 glass rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-white">Monthly Interest Run History</h2>
+                <p class="text-xs text-slate-400">Auto-credits on the 1st of every month</p>
+              </div>
+              <button onclick="runMonthlyInterestPayout()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">+ Run Payout</button>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3">
+              <div class="text-xs">
+                <p class="font-bold text-emerald-300 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${state.autoInterestEnabled ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
+                  Auto-Credit Every Month (1st Date)
+                </p>
+                <p class="text-slate-300 mt-0.5">Next auto run: <strong>${escapeHtml(getNextFirstOfMonthDate())}</strong></p>
+              </div>
+              <button onclick="toggleAutoInterest()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${state.autoInterestEnabled ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}">
+                ${state.autoInterestEnabled ? 'ON' : 'OFF'}
+              </button>
+            </div>
+            <div class="space-y-2.5 max-h-[420px] overflow-y-auto">
+              ${state.interestHistory.map(h => `
+                <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-sm font-bold text-white">${escapeHtml(h.cycle)}</p>
+                    <p class="text-xs text-slate-400">${h.accountsCredited} accounts • ${Number(h.rate).toFixed(2)}% p.a. • ${fmtDate(h.date)}</p>
+                  </div>
+                  <span class="text-base font-extrabold text-emerald-400 tabular-nums">+${fmtINR(h.totalPaid)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminData() {
+      const clientsCount = getClients().length;
+      const fdCount = state.fixedDeposits.length;
+      const wdrCount = state.withdrawals.length;
+      const txCount = state.transactions.length;
+      const lastBackupText = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleString('en-IN') : 'No backup downloaded yet';
+
+      return `
+        <div class="space-y-6">
+          <!-- Storage Summary KPIs -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass rounded-2xl p-5">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Client Accounts</p>
+              <p class="text-2xl font-extrabold text-white tabular-nums mt-1">${clientsCount}</p>
+            </div>
+            <div class="glass rounded-2xl p-5">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Fixed Deposits</p>
+              <p class="text-2xl font-extrabold text-indigo-400 tabular-nums mt-1">${fdCount}</p>
+            </div>
+            <div class="glass rounded-2xl p-5">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Withdrawals</p>
+              <p class="text-2xl font-extrabold text-amber-400 tabular-nums mt-1">${wdrCount}</p>
+            </div>
+            <div class="glass rounded-2xl p-5">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Transactions</p>
+              <p class="text-2xl font-extrabold text-emerald-400 tabular-nums mt-1">${txCount}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Backup & Restore Card -->
+            <div class="glass rounded-2xl p-6 space-y-5 border border-emerald-500/20">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="hard-drive-download" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-lg font-bold text-white">Backup & Restore Data</h2>
+                  <p class="text-xs text-slate-400 mt-0.5">Export a complete JSON snapshot of all clients, balances, FDs, withdrawals, rates, and ledgers.</p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between text-xs">
+                <span class="text-slate-400">Last Backup</span>
+                <span class="text-emerald-300 font-medium">${escapeHtml(lastBackupText)}</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="backupDataJSON()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition">
+                  <i data-lucide="download" class="w-4 h-4"></i> Backup Data (JSON)
+                </button>
+                <label class="py-3 px-4 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-200 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Restore Backup
+                  <input type="file" accept=".json,application/json" class="hidden" onchange="restoreDataJSON(this)" />
+                </label>
+              </div>
+
+              <button onclick="exportCSV(true)" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-cyan-400"></i> Export Global Ledger as CSV
+              </button>
+            </div>
+
+            <!-- Clear & Reset Card -->
+            <div class="glass rounded-2xl p-6 space-y-5 border border-rose-500/20">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-lg font-bold text-white">Clear & Reset Data</h2>
+                  <p class="text-xs text-slate-400 mt-0.5">Safely wipe test records, zero out balances, or restore the original demo dataset anytime.</p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-start gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                <span>Clearing data updates local browser storage immediately. Always download a backup JSON file first if you may want these records back.</span>
+              </div>
+
+              <div class="space-y-3">
+                <button onclick="openClearDataModal()" class="w-full py-3 px-4 rounded-xl bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-200 hover:text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Data (Choose Mode)
+                </button>
+                <button onclick="resetDemoData()" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4 text-indigo-400"></i> Restore Default Demo Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // CHART.JS INITIALIZATION (Advanced Gradients & Smooth Styling)
+    // =========================================================================
+    function initCharts(user) {
+      if (!window.Chart) return;
+      Chart.defaults.color = '#94A3B8';
+      Chart.defaults.font.family = "'Inter', sans-serif";
+      const gridColor = 'rgba(148, 163, 184, 0.08)';
+
+      // 1. Client Growth Projection
+      const growthEl = document.getElementById('chart-client-growth');
+      if (growthEl) {
+        const ctx = growthEl.getContext('2d');
+        const months = state.projectionMonths || 12;
+        const userFDs = state.fixedDeposits.filter(f => f.userId === user.id && f.status === 'Active');
+        const startSavings = Number(user.savingsBalance) || 0;
+        const startFD = userFDs.reduce((s, f) => s + f.principal, 0);
+        const avgFDRate = startFD > 0 ? userFDs.reduce((s, f) => s + f.principal * f.rate, 0) / startFD : 7.5;
+
+        const labels = [];
+        const totalData = [];
+        const savingsData = [];
+        for (let i = 0; i <= months; i++) {
+          const d = new Date(2026, 11 + i, 1);
+          labels.push(d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }));
+          const sav = startSavings * Math.pow(1 + (state.savingsInterestRate / 100) / 12, i);
+          const fdVal = startFD * Math.pow(1 + (avgFDRate / 100) / 4, i / 3);
+          savingsData.push(+sav.toFixed(0));
+          totalData.push(+(sav + fdVal).toFixed(0));
+        }
+
+        const gradTotal = ctx.createLinearGradient(0, 0, 0, 280);
+        gradTotal.addColorStop(0, 'rgba(99, 102, 241, 0.35)');
+        gradTotal.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+        const gradSav = ctx.createLinearGradient(0, 0, 0, 280);
+        gradSav.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
+        gradSav.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+        activeCharts.growth = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Total Wealth (Savings + FD)',
+                data: totalData,
+                borderColor: '#818CF8',
+                backgroundColor: gradTotal,
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2.5,
+                pointRadius: 0,
+                pointHoverRadius: 5
+              },
+              {
+                label: 'Savings Balance',
+                data: savingsData,
+                borderColor: '#10B981',
+                backgroundColor: gradSav,
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', align: 'end', labels: { boxWidth: 10, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: '#0F172A',
+                borderColor: 'rgba(148,163,184,0.2)',
+                borderWidth: 1,
+                callbacks: { label: (c) => ` ${c.dataset.label}: ${fmtINR(c.parsed.y)}` }
+              }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: { color: gridColor }, ticks: { callback: (v) => fmtINRShort(v) } }
+            }
+          }
+        });
+      }
+
+      // 2. Client Allocation Doughnut
+      const allocEl = document.getElementById('chart-client-alloc');
+      if (allocEl) {
+        const fdP = state.fixedDeposits.filter(f => f.userId === user.id && f.status === 'Active').reduce((s, f) => s + f.principal, 0);
+        const avail = getAvailableBalance(user);
+        const hold = Number(user.heldBalance) || 0;
+        const dataVals = (avail + fdP + hold) > 0 ? [avail, fdP, hold] : [1, 0, 0];
+        activeCharts.alloc = new Chart(allocEl, {
+          type: 'doughnut',
+          data: {
+            labels: ['Savings (Avail)', 'Fixed Deposits', 'Pending Hold'],
+            datasets: [{
+              data: dataVals,
+              backgroundColor: ['#10B981', '#6366F1', '#F59E0B'],
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0F172A',
+                callbacks: { label: (c) => ` ${c.label}: ${fmtINR(c.parsed)}` }
+              }
+            }
+          }
+        });
+      }
+
+      // 3. Savings Monthly Interest Bar Chart
+      const savIntEl = document.getElementById('chart-savings-interest');
+      if (savIntEl) {
+        const intTxs = state.transactions.filter(t => t.userId === user.id && t.type === 'interest_credit').reverse();
+        const labels = intTxs.length ? intTxs.map(t => t.title.match(/\(([^)]+)\)/)?.[1] || fmtDate(t.timestamp)) : ['No Payouts Yet'];
+        const vals = intTxs.length ? intTxs.map(t => t.amount) : [0];
+        activeCharts.savInt = new Chart(savIntEl, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Monthly Interest (₹)',
+              data: vals,
+              backgroundColor: 'rgba(16, 185, 129, 0.75)',
+              borderColor: '#10B981',
+              borderWidth: 1,
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { backgroundColor: '#0F172A', callbacks: { label: (c) => ` Credited: ${fmtINR(c.parsed.y)}` } }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: { color: gridColor }, ticks: { callback: (v) => '₹' + v } }
+            }
+          }
+        });
+      }
+
+      // 4. FD Breakdown Doughnut
+      const fdBreakEl = document.getElementById('chart-fd-breakdown');
+      if (fdBreakEl) {
+        const plan = state.fdPlans.find(p => p.id === state.calcPlanId) || state.fdPlans[1];
+        const amt = Number(state.calcAmount) || 50000;
+        const isMonthly = state.calcPayoutType === 'monthly';
+        const interest = isMonthly
+          ? Math.max(0, +(amt * (plan.rate / 100 / 12)).toFixed(2) * plan.tenureMonths)
+          : Math.max(0, calcFDMaturity(amt, plan.rate, plan.tenureMonths) - amt);
+        activeCharts.fdBreakdown = new Chart(fdBreakEl, {
+          type: 'doughnut',
+          data: {
+            labels: ['Principal Amount', 'Interest Earned'],
+            datasets: [{
+              data: [amt, interest],
+              backgroundColor: ['#6366F1', '#10B981'],
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } },
+              tooltip: { backgroundColor: '#0F172A', callbacks: { label: (c) => ` ${c.label}: ${fmtINR(c.parsed)}` } }
+            }
+          }
+        });
+      }
+
+      // 5. Admin Liquidity Chart
+      const adminLiqEl = document.getElementById('chart-admin-liquidity');
+      if (adminLiqEl) {
+        const ctx = adminLiqEl.getContext('2d');
+        const clients = getClients();
+        const curSav = clients.reduce((s, c) => s + Number(c.savingsBalance), 0);
+        const curFD = state.fixedDeposits.filter(f => f.status === 'Active').reduce((s, f) => s + f.principal, 0);
+        const labels = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const savSeries = [0.76, 0.81, 0.86, 0.91, 0.96, 1].map(m => Math.round(curSav * m));
+        const fdSeries = [0.70, 0.78, 0.85, 0.90, 0.95, 1].map(m => Math.round(curFD * m));
+        const g1 = ctx.createLinearGradient(0, 0, 0, 260);
+        g1.addColorStop(0, 'rgba(99, 102, 241, 0.35)');
+        g1.addColorStop(1, 'rgba(99, 102, 241, 0)');
+        activeCharts.adminLiq = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Active FD Pool', data: fdSeries, borderColor: '#6366F1', backgroundColor: g1, fill: true, tension: 0.4, borderWidth: 2.5 },
+              { label: 'Savings Pool', data: savSeries, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.08)', fill: true, tension: 0.4, borderWidth: 2.5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', align: 'end', labels: { usePointStyle: true } },
+              tooltip: { backgroundColor: '#0F172A', callbacks: { label: (c) => ` ${c.dataset.label}: ${fmtINR(c.parsed.y)}` } }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: { color: gridColor }, ticks: { callback: (v) => fmtINRShort(v) } }
+            }
+          }
+        });
+      }
+
+      // 6. Admin FD Tenure Mix
+      const fdMixEl = document.getElementById('chart-admin-fdmix');
+      if (fdMixEl) {
+        const activeFDs = state.fixedDeposits.filter(f => f.status === 'Active');
+        const map = {};
+        activeFDs.forEach(f => { map[f.planName] = (map[f.planName] || 0) + f.principal; });
+        activeCharts.fdMix = new Chart(fdMixEl, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(map),
+            datasets: [{
+              data: Object.values(map),
+              backgroundColor: ['#06B6D4', '#6366F1', '#10B981', '#F59E0B'],
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12 } },
+              tooltip: { backgroundColor: '#0F172A', callbacks: { label: (c) => ` ${c.label}: ${fmtINR(c.parsed)}` } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // MAIN RENDER LOOP
+    // =========================================================================
+    function render() {
+      destroyCharts();
+      const app = document.getElementById('app');
+      const user = getCurrentUser();
+
+      if (!user) {
+        app.innerHTML = renderLoginView();
+        if (window.lucide) lucide.createIcons();
+        requestAnimationFrame(() => startLoginCanvas());
+        return;
+      }
+
+      stopLoginCanvas();
+      let content = '';
+      if (user.role === 'admin') {
+        switch (state.activeView) {
+          case 'admin_approvals': content = renderAdminApprovals(); break;
+          case 'admin_clients': content = renderAdminClients(); break;
+          case 'admin_fds': content = renderAdminFDs(); break;
+          case 'admin_rates': content = renderAdminRates(); break;
+          case 'admin_ledger': content = renderTransactionsView(user, true); break;
+          case 'admin_data': content = renderAdminData(); break;
+          default: content = renderAdminOverview();
+        }
+      } else {
+        switch (state.activeView) {
+          case 'savings': content = renderSavingsView(user); break;
+          case 'fd': content = renderFDView(user); break;
+          case 'withdrawals': content = renderWithdrawalsView(user); break;
+          case 'transactions': content = renderTransactionsView(user, false); break;
+          default: content = renderClientDashboard(user);
+        }
+      }
+
+      app.innerHTML = renderShell(user, content);
+      if (window.lucide) lucide.createIcons();
+      requestAnimationFrame(() => initCharts(user));
+    }
+
+    // Boot — auto-credit any due monthly FD & savings interest
+    autoCreditElapsedMonthlyFDInterest(false);
+    autoMatureCompletedFDs(false);
+    checkAndAutoCreditMonthlyInterest();
+    render();
+  </script>
+</body>
+</html>
